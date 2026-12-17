@@ -1,0 +1,71 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'user_profile.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => UserProfile(
+  name: json['name'] as String? ?? '',
+  weightKg: (json['weightKg'] as num?)?.toDouble() ?? 70.0,
+  heightCm: (json['heightCm'] as num?)?.toDouble() ?? 170.0,
+  weightUnit:
+      $enumDecodeNullable(
+        _$WeightUnitEnumMap,
+        json['weightUnit'],
+        unknownValue: WeightUnit.kg,
+      ) ??
+      WeightUnit.kg,
+  heightUnit:
+      $enumDecodeNullable(
+        _$HeightUnitEnumMap,
+        json['heightUnit'],
+        unknownValue: HeightUnit.cm,
+      ) ??
+      HeightUnit.cm,
+  themeMode:
+      $enumDecodeNullable(
+        _$AppThemeModeEnumMap,
+        json['themeMode'],
+        unknownValue: AppThemeMode.system,
+      ) ??
+      AppThemeMode.system,
+  goal:
+      $enumDecodeNullable(
+        _$FitnessGoalEnumMap,
+        json['goal'],
+        unknownValue: FitnessGoal.buildMuscle,
+      ) ??
+      FitnessGoal.buildMuscle,
+  onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
+);
+
+Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
+    <String, dynamic>{
+      'name': instance.name,
+      'weightKg': instance.weightKg,
+      'heightCm': instance.heightCm,
+      'weightUnit': _$WeightUnitEnumMap[instance.weightUnit]!,
+      'heightUnit': _$HeightUnitEnumMap[instance.heightUnit]!,
+      'themeMode': _$AppThemeModeEnumMap[instance.themeMode]!,
+      'goal': _$FitnessGoalEnumMap[instance.goal]!,
+      'onboardingCompleted': instance.onboardingCompleted,
+    };
+
+const _$WeightUnitEnumMap = {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lbs'};
+
+const _$HeightUnitEnumMap = {HeightUnit.cm: 'cm', HeightUnit.inch: 'inch'};
+
+const _$AppThemeModeEnumMap = {
+  AppThemeMode.system: 'system',
+  AppThemeMode.light: 'light',
+  AppThemeMode.dark: 'dark',
+};
+
+const _$FitnessGoalEnumMap = {
+  FitnessGoal.buildMuscle: 'buildMuscle',
+  FitnessGoal.loseFat: 'loseFat',
+  FitnessGoal.getStronger: 'getStronger',
+  FitnessGoal.stayFit: 'stayFit',
+};

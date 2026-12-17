@@ -1,0 +1,9 @@
+.dart_tool/
+build/
+.idea/
+*.iml
+.flutter-plugins*
+.packages
+pubspec.lock
+# Uncomment if you generate code in CI instead of committing it:
+# *.g.dart
