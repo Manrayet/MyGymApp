@@ -29,12 +29,22 @@ void main() {
     expect(container.read(onboardingDraftProvider).weightKg, closeTo(70, 0.001));
   });
 
-  test('values typed in lbs/inch are stored as kg/cm and saved', () async {
+  test('ft/in is edited as total inches and converted from cm', () {
+    final draft = container.read(onboardingDraftProvider.notifier);
+
+    draft.setHeightUnit(HeightUnit.ftIn); // 170 cm -> 67 in
+    expect(container.read(onboardingDraftProvider).heightCm, closeTo(170.18, 0.01));
+
+    draft.setHeightUnit(HeightUnit.cm);
+    expect(container.read(onboardingDraftProvider).heightCm, closeTo(170, 0.001));
+  });
+
+  test('values typed in lbs and ft/in are stored as kg/cm and saved', () async {
     final draft = container.read(onboardingDraftProvider.notifier);
 
     draft.setWeightUnit(WeightUnit.lbs);
     draft.setWeightDisplay(154);
-    draft.setHeightUnit(HeightUnit.inch);
+    draft.setHeightUnit(HeightUnit.ftIn);
     draft.setHeightDisplay(70);
     draft.setName('  Marco ');
     draft.setGoal(FitnessGoal.getStronger);

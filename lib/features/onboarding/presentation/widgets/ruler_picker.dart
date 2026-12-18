@@ -15,6 +15,7 @@ class RulerPicker extends StatefulWidget {
     required this.onChanged,
     this.tickSpacing = 10,
     this.labelEvery = 10,
+    this.labelBuilder,
   });
 
   final int min;
@@ -25,6 +26,9 @@ class RulerPicker extends StatefulWidget {
 
   /// Must be even (a mid-size tick is drawn every `labelEvery / 2`).
   final int labelEvery;
+
+  /// Custom text for major ticks (e.g. feet marks). Defaults to the number.
+  final String Function(int value)? labelBuilder;
 
   @override
   State<RulerPicker> createState() => _RulerPickerState();
@@ -149,6 +153,7 @@ class _RulerPickerState extends State<RulerPicker> {
                           spacing: widget.tickSpacing,
                           padding: width / 2,
                           labelEvery: widget.labelEvery,
+                          labelBuilder: widget.labelBuilder,
                           tickColor: scheme.onSurface.withValues(alpha: 0.55),
                           labelColor: scheme.onSurfaceVariant,
                         ),
@@ -182,6 +187,7 @@ class _RulerPainter extends CustomPainter {
     required this.spacing,
     required this.padding,
     required this.labelEvery,
+    required this.labelBuilder,
     required this.tickColor,
     required this.labelColor,
   });
@@ -191,6 +197,7 @@ class _RulerPainter extends CustomPainter {
   final double spacing;
   final double padding;
   final int labelEvery;
+  final String Function(int value)? labelBuilder;
   final Color tickColor;
   final Color labelColor;
 
@@ -214,7 +221,7 @@ class _RulerPainter extends CustomPainter {
       if (isMajor) {
         final tp = TextPainter(
           text: TextSpan(
-            text: '$v',
+            text: labelBuilder?.call(v) ?? '$v',
             style: TextStyle(color: labelColor, fontSize: 14),
           ),
           textDirection: TextDirection.ltr,
@@ -231,6 +238,7 @@ class _RulerPainter extends CustomPainter {
       old.spacing != spacing ||
       old.padding != padding ||
       old.labelEvery != labelEvery ||
+      old.labelBuilder != labelBuilder ||
       old.tickColor != tickColor ||
       old.labelColor != labelColor;
 }

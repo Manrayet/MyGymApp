@@ -55,7 +55,7 @@ Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
 
 const _$WeightUnitEnumMap = {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lbs'};
 
-const _$HeightUnitEnumMap = {HeightUnit.cm: 'cm', HeightUnit.inch: 'inch'};
+const _$HeightUnitEnumMap = {HeightUnit.cm: 'cm', HeightUnit.ftIn: 'inch'};
 
 const _$AppThemeModeEnumMap = {
   AppThemeMode.system: 'system',

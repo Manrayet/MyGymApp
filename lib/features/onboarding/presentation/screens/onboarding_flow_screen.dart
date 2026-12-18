@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/navigation/app_routes.dart';
-import '../../../home/presentation/home_screen.dart';
+import '../../../shell/presentation/main_shell.dart';
 import '../providers/onboarding_provider.dart';
 import '../steps/goal_step.dart';
 import '../steps/height_step.dart';
@@ -62,7 +62,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       await ref.read(onboardingDraftProvider.notifier).complete();
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
-        fadeRoute(const HomeScreen()),
+        fadeRoute(const MainShell()),
         (_) => false,
       );
     } catch (_) {

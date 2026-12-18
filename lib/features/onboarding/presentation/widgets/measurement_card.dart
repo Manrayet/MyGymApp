@@ -5,13 +5,13 @@ class MeasurementCard extends StatelessWidget {
   const MeasurementCard({
     super.key,
     required this.color,
-    required this.value,
+    required this.valueText,
     required this.unitLabel,
     required this.ruler,
   });
 
   final Color color;
-  final int value;
+  final String valueText;
   final String unitLabel;
   final Widget ruler;
 
@@ -30,7 +30,7 @@ class MeasurementCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '$value',
+            valueText,
             style: TextStyle(
               fontSize: 76,
               height: 1,

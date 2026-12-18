@@ -1,0 +1,29 @@
+import 'dart:convert';
+
+import '../../../core/utils/app_dates.dart';
+import '../../../core/utils/format_utils.dart';
+import '../../profile/domain/entities/user_profile.dart';
+import 'entities/workout_schedule.dart';
+
+abstract final class WorkoutExporter {
+  static String toText(WorkoutSchedule s, WeightUnit unit) {
+    final b = StringBuffer()
+      ..writeln(s.title)
+      ..writeln(AppDates.full(s.scheduledDate))
+      ..writeln();
+    for (var i = 0; i < s.exercises.length; i++) {
+      final e = s.exercises[i];
+      b.write('${i + 1}. ${e.name} - ${e.sets}x${e.reps}');
+      if (e.weightKg > 0) b.write(' @ ${formatLoad(e.weightKg, unit)}');
+      if (e.completed) b.write(' (done)');
+      b.writeln();
+    }
+    b
+      ..writeln()
+      ..write('Shared from MyGymApp');
+    return b.toString();
+  }
+
+  static String toJson(WorkoutSchedule s) =>
+      const JsonEncoder.withIndent('  ').convert(s.toJson());
+}

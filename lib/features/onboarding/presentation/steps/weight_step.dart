@@ -35,7 +35,7 @@ class WeightStep extends ConsumerWidget {
           const SizedBox(height: 32),
           MeasurementCard(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            value: display,
+            valueText: '$display',
             unitLabel: UnitConverter.weightLabel(unit),
             ruler: RulerPicker(
               key: ValueKey(unit),

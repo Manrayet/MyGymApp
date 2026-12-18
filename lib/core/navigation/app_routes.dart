@@ -27,9 +27,12 @@ Route<T> slideRoute<T>(Widget page) {
   );
 }
 
+/// Cross-fade. Also used for Hero transitions (the Hero flies above the fade).
 Route<T> fadeRoute<T>(Widget page) {
   return PageRouteBuilder<T>(
-    transitionDuration: const Duration(milliseconds: 400),
+    opaque: true,
+    transitionDuration: const Duration(milliseconds: 450),
+    reverseTransitionDuration: const Duration(milliseconds: 400),
     pageBuilder: (_, __, ___) => page,
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>
         FadeTransition(opacity: animation, child: child),

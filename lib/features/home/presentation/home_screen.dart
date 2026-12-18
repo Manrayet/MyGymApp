@@ -1,96 +1,101 @@
-import 'package:flutter/foundation.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/navigation/app_routes.dart';
-import '../../../core/widgets/pill_toggle.dart';
-import '../../../shared/storage/presentation/providers/storage_providers.dart';
-import '../../onboarding/presentation/providers/onboarding_provider.dart';
-import '../../onboarding/presentation/screens/splash_screen.dart';
-import '../../profile/domain/entities/user_profile.dart';
-import '../../settings/presentation/providers/theme_provider.dart';
+import '../../schedule/presentation/dialogs/workout_edit_dialog.dart';
+import '../../schedule/presentation/providers/schedule_providers.dart';
+import '../../schedule/presentation/widgets/upcoming_tile.dart';
+import '../../schedule/presentation/widgets/workout_card.dart';
+import '../../schedule/presentation/workout_navigation.dart';
+import 'widgets/home_calendar.dart';
+import 'widgets/section_header.dart';
 
-/// Temporary home: greets the user, shows today's workout and lets you test the
-/// theme switch. To be replaced by the real home in a later task.
+/// Home tab: calendar header, "My schedule" and "Upcoming".
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
+  Future<void> _addWorkout(BuildContext context, WidgetRef ref) async {
+    final date = ref.read(selectedDateProvider);
+    final created = await showWorkoutEditDialog(context, ref, initialDate: date);
+    if (created != null && context.mounted) openWorkout(context, created.id);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(appDataProvider).requireValue;
-    final profile = data.profile;
-    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final todays = ref.watch(schedulesForSelectedDateProvider);
+    final upcoming = ref.watch(upcomingSchedulesProvider);
+    final cardWidth = math.min(MediaQuery.sizeOf(context).width * 0.78, 340.0);
 
-    final now = DateTime.now();
-    final today = data.schedules.where((s) {
-      final d = s.scheduledDate;
-      return d.year == now.year && d.month == now.month && d.day == now.day;
-    }).toList();
-
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              'Hi, ${profile.name.isEmpty ? 'athlete' : profile.name}',
-              style: textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'The real home screen comes in the next task.',
-              style: textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 24),
-            if (today.isEmpty)
-              const Card(
-                child: ListTile(title: Text('No workout scheduled today')),
-              )
-            else
-              for (final w in today)
-                Card(
-                  child: ListTile(
-                    title: Text(w.title),
-                    subtitle: Text(
-                      '${w.completedExercises}/${w.exercises.length} exercises',
-                    ),
-                  ),
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.only(top: 12, bottom: 24),
+        children: [
+          const HomeCalendar(),
+          const SizedBox(height: 28),
+          SectionHeader(
+            title: 'My schedule',
+            onAdd: () => _addWorkout(context, ref),
+          ),
+          if (todays.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: scheme.outlineVariant),
                 ),
-            const SizedBox(height: 24),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: PillToggle<AppThemeMode>(
-                values: AppThemeMode.values,
-                selected: profile.themeMode,
-                labelOf: (m) => switch (m) {
-                  AppThemeMode.system => 'System',
-                  AppThemeMode.light => 'Light',
-                  AppThemeMode.dark => 'Dark',
-                },
-                onChanged: (m) =>
-                    ref.read(themeModeProvider.notifier).setThemeMode(m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Nothing planned for this day.',
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _addWorkout(context, ref),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Add workout'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            SizedBox(
+              height: 224,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                itemCount: todays.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (_, i) => SizedBox(
+                  width: cardWidth,
+                  child: WorkoutCard(schedule: todays[i]),
+                ),
               ),
             ),
-            if (kDebugMode) ...[
-              const SizedBox(height: 24),
-              TextButton(
-                onPressed: () async {
-                  await ref.read(appDataProvider.notifier).resetToSeed();
-                  ref.invalidate(onboardingDraftProvider);
-                  if (!context.mounted) return;
-                  Navigator.of(context).pushAndRemoveUntil(
-                    fadeRoute(const SplashScreen()),
-                    (_) => false,
-                  );
-                },
-                child: const Text('Replay onboarding (debug only)'),
+          const SizedBox(height: 28),
+          const SectionHeader(title: 'Upcoming'),
+          if (upcoming.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Text(
+                'No upcoming workouts.',
+                style: TextStyle(color: scheme.onSurfaceVariant),
               ),
-            ],
-          ],
-        ),
+            )
+          else
+            for (final s in upcoming)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                child: UpcomingTile(schedule: s),
+              ),
+        ],
       ),
     );
   }

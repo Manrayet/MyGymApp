@@ -39,6 +39,16 @@ class AppDataNotifier extends AsyncNotifier<AppData> {
     return _commit(_current.copyWith(schedules: list));
   }
 
+  /// Inserts/updates several schedules with a single disk write.
+  Future<void> upsertSchedules(Iterable<WorkoutSchedule> schedules) {
+    final list = [..._current.schedules];
+    for (final schedule in schedules) {
+      final i = list.indexWhere((s) => s.id == schedule.id);
+      i == -1 ? list.add(schedule) : list[i] = schedule;
+    }
+    return _commit(_current.copyWith(schedules: list));
+  }
+
   Future<void> deleteSchedule(String id) => _commit(_current.copyWith(
         schedules: _current.schedules.where((s) => s.id != id).toList(),
       ));

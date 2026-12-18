@@ -4,7 +4,13 @@ part 'user_profile.g.dart';
 
 enum WeightUnit { kg, lbs }
 
-enum HeightUnit { cm, inch }
+/// [ftIn] = feet + inches (e.g. 5' 7"). Values are edited as *total inches*.
+/// It is serialized as "inch" so JSON files written by older builds still load.
+enum HeightUnit {
+  cm,
+  @JsonValue('inch')
+  ftIn,
+}
 
 enum AppThemeMode { system, light, dark }
 

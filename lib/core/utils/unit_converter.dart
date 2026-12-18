@@ -27,5 +27,5 @@ abstract final class UnitConverter {
       unit == WeightUnit.kg ? 'kg' : 'lbs';
 
   static String heightLabel(HeightUnit unit) =>
-      unit == HeightUnit.cm ? 'cm' : 'in';
+      unit == HeightUnit.cm ? 'cm' : 'ft / in';
 }
