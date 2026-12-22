@@ -61,6 +61,23 @@ class AccountScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           Text(
+            'Timer view',
+            style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PillToggle<TimerViewMode>(
+              values: TimerViewMode.values,
+              selected: profile.timerView,
+              labelOf: (v) => v == TimerViewMode.simple ? 'Simple' : 'Advanced',
+              onChanged: (v) => ref
+                  .read(appDataProvider.notifier)
+                  .updateProfile((p) => p.copyWith(timerView: v)),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
             'Theme',
             style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
           ),

@@ -14,6 +14,9 @@ enum HeightUnit {
 
 enum AppThemeMode { system, light, dark }
 
+/// How much detail the Timer screen shows.
+enum TimerViewMode { simple, advanced }
+
 enum FitnessGoal { buildMuscle, loseFat, getStronger, stayFit }
 
 /// User profile. Weight and height are ALWAYS stored in kg / cm.
@@ -29,6 +32,8 @@ class UserProfile {
     this.themeMode = AppThemeMode.system,
     this.goal = FitnessGoal.buildMuscle,
     this.onboardingCompleted = false,
+    this.timerView = TimerViewMode.simple,
+    this.timerVibration = true,
   });
 
   @JsonKey(defaultValue: '')
@@ -61,6 +66,15 @@ class UserProfile {
   @JsonKey(defaultValue: false)
   final bool onboardingCompleted;
 
+  @JsonKey(
+    defaultValue: TimerViewMode.simple,
+    unknownEnumValue: TimerViewMode.simple,
+  )
+  final TimerViewMode timerView;
+
+  @JsonKey(defaultValue: true)
+  final bool timerVibration;
+
   UserProfile copyWith({
     String? name,
     double? weightKg,
@@ -70,6 +84,8 @@ class UserProfile {
     AppThemeMode? themeMode,
     FitnessGoal? goal,
     bool? onboardingCompleted,
+    TimerViewMode? timerView,
+    bool? timerVibration,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -80,6 +96,8 @@ class UserProfile {
       themeMode: themeMode ?? this.themeMode,
       goal: goal ?? this.goal,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      timerView: timerView ?? this.timerView,
+      timerVibration: timerVibration ?? this.timerVibration,
     );
   }
 

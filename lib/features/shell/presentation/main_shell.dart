@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../account/presentation/account_screen.dart';
 import '../../home/presentation/home_screen.dart';
+import '../../timer/presentation/timer_screen.dart';
 import 'placeholder_tab.dart';
 import 'widgets/app_bottom_bar.dart';
 
@@ -30,7 +31,7 @@ class _MainShellState extends State<MainShell> {
           index: _index,
           children: const [
             HomeScreen(),
-            PlaceholderTab(icon: Icons.timer_outlined, title: 'Timer'),
+            TimerScreen(),
             PlaceholderTab(icon: Icons.bar_chart_rounded, title: 'Statistics'),
             AccountScreen(),
           ],
