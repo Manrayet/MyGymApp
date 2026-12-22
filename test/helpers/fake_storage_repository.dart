@@ -6,7 +6,9 @@ import 'package:mygymapp/shared/storage/domain/storage_repository.dart';
 
 /// In-memory repository: tests never touch the file system.
 class FakeStorageRepository implements StorageRepository {
-  AppData _data = SeedData.build();
+  FakeStorageRepository({AppData? initial}) : _data = initial ?? SeedData.build();
+
+  AppData _data;
 
   @override
   Future<AppData> load() async => _data;

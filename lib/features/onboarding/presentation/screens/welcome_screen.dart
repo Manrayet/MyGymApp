@@ -22,7 +22,10 @@ class WelcomeScreen extends StatelessWidget {
             const Positioned(
               right: -90,
               bottom: 150,
-              child: DumbbellLogo(size: 340),
+              child: Hero(
+                tag: DumbbellLogo.heroTag,
+                child: DumbbellLogo(size: 340),
+              ),
             ),
             SafeArea(
               child: Padding(

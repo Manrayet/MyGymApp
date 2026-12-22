@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/smooth_switcher.dart';
+import '../../schedule/domain/entities/workout_schedule.dart';
 import '../../schedule/presentation/dialogs/workout_edit_dialog.dart';
 import '../../schedule/presentation/providers/schedule_providers.dart';
 import '../../schedule/presentation/widgets/upcoming_tile.dart';
@@ -24,9 +26,9 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final selected = ref.watch(selectedDateProvider);
     final todays = ref.watch(schedulesForSelectedDateProvider);
     final upcoming = ref.watch(upcomingSchedulesProvider);
-    final cardWidth = math.min(MediaQuery.sizeOf(context).width * 0.78, 340.0);
 
     return SafeArea(
       bottom: false,
@@ -39,46 +41,16 @@ class HomeScreen extends ConsumerWidget {
             title: 'My schedule',
             onAdd: () => _addWorkout(context, ref),
           ),
-          if (todays.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Nothing planned for this day.',
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => _addWorkout(context, ref),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add workout'),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            SizedBox(
-              height: 224,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                itemCount: todays.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => SizedBox(
-                  width: cardWidth,
-                  child: WorkoutCard(schedule: todays[i]),
-                ),
-              ),
+          // Changing day cross-fades the cards and animates the height
+          // (empty state <-> cards) instead of jumping.
+          SmoothSwitcher(
+            child: KeyedSubtree(
+              key: ValueKey(selected),
+              child: todays.isEmpty
+                  ? _EmptyDay(onAdd: () => _addWorkout(context, ref))
+                  : _ScheduleRow(schedules: todays),
             ),
+          ),
           const SizedBox(height: 28),
           const SectionHeader(title: 'Upcoming'),
           if (upcoming.isEmpty)
@@ -96,6 +68,92 @@ class HomeScreen extends ConsumerWidget {
                 child: UpcomingTile(schedule: s),
               ),
         ],
+      ),
+    );
+  }
+}
+
+/// Cards of the selected day.
+///
+/// * One workout: the card fills the row, with equal 24 px side margins.
+/// * Several: each card is narrower (never below 240 px, so text keeps its
+///   room) and a slice of the next one peeks out on the right.
+class _ScheduleRow extends StatelessWidget {
+  const _ScheduleRow({required this.schedules});
+
+  final List<WorkoutSchedule> schedules;
+
+  static const double _height = 224;
+  static const double _side = 24;
+  static const double _gap = 12;
+  static const double _peek = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    if (schedules.length == 1) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _side),
+        child: SizedBox(
+          height: _height,
+          child: WorkoutCard(schedule: schedules.first),
+        ),
+      );
+    }
+
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final cardWidth = math.min(
+      math.max(240.0, screenWidth - _side - _gap - _peek),
+      360.0,
+    );
+
+    return SizedBox(
+      height: _height,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: _side),
+        itemCount: schedules.length,
+        separatorBuilder: (_, __) => const SizedBox(width: _gap),
+        itemBuilder: (_, i) => SizedBox(
+          width: cardWidth,
+          child: WorkoutCard(schedule: schedules[i]),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyDay extends StatelessWidget {
+  const _EmptyDay({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Nothing planned for this day.',
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add workout'),
+            ),
+          ],
+        ),
       ),
     );
   }

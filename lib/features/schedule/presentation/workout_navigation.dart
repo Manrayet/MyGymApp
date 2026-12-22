@@ -8,6 +8,6 @@ String workoutHeroTag(String scheduleId) => 'workout_$scheduleId';
 
 void openWorkout(BuildContext context, String scheduleId) {
   Navigator.of(context).push(
-    fadeRoute(WorkoutSessionScreen(scheduleId: scheduleId)),
+    containerRoute(WorkoutSessionScreen(scheduleId: scheduleId)),
   );
 }

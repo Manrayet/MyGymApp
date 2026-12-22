@@ -1,67 +1,99 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/widgets/dumbbell_logo.dart';
 import '../../../../core/widgets/glow_background.dart';
+import '../../../../shared/storage/presentation/providers/storage_providers.dart';
+import '../../../shell/presentation/main_shell.dart';
 import 'welcome_screen.dart';
 
-/// Fade-in logo, then slides to the welcome screen.
-class SplashScreen extends StatefulWidget {
+/// Loading screen shown at every launch: the 45 degree dumbbell pulses over
+/// the glow, then cross-fades to the welcome screen (first launch) or Home.
+///
+/// The logo is fully visible from the first frame, at the same size as in the
+/// native splash image, so there is no blink between the two.
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with TickerProviderStateMixin {
+  late final AnimationController _glow = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1100),
+    duration: const Duration(milliseconds: 600),
   );
-  late final Animation<double> _fade =
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut);
-  late final Animation<double> _scale = Tween<double>(begin: 0.9, end: 1)
-      .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+  // value 0.5 = scale 1.0, matching the static native logo.
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+    value: 0.5,
+  );
+
+  late final Animation<double> _scale = _pulse.drive(
+    Tween<double>(begin: 0.96, end: 1.04)
+        .chain(CurveTween(curve: Curves.easeInOut)),
+  );
 
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _controller.forward().then((_) {
-      if (!mounted) return;
-      _timer = Timer(const Duration(milliseconds: 600), _goNext);
-    });
+    _glow.forward();
+    _pulse.repeat(reverse: true);
+
+    final onboarded =
+        ref.read(appDataProvider).value?.profile.onboardingCompleted ?? false;
+    _timer = Timer(Duration(milliseconds: onboarded ? 1200 : 1800), _goNext);
   }
 
-  void _goNext() {
+  Future<void> _goNext() async {
+    final data = await ref.read(appDataProvider.future);
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(slideRoute(const WelcomeScreen()));
+    Navigator.of(context).pushReplacement(
+      fadeRoute(
+        data.profile.onboardingCompleted
+            ? const MainShell()
+            : const WelcomeScreen(),
+      ),
+    );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _controller.dispose();
+    _glow.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GlowBackground(
-        child: Center(
-          child: FadeTransition(
-            opacity: _fade,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          FadeTransition(
+            opacity: _glow,
+            child: const GlowBackground(child: SizedBox.expand()),
+          ),
+          Center(
             child: ScaleTransition(
               scale: _scale,
-              child: const DumbbellLogo(size: 150),
+              child: const Hero(
+                tag: DumbbellLogo.heroTag,
+                child: DumbbellLogo(size: 150),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

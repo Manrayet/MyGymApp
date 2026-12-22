@@ -32,7 +32,7 @@ class WorkoutSessionScreen extends ConsumerWidget {
       }),
     );
     // Deleted (the delete handler pops the route right after).
-    if (schedule == null) return const Scaffold();
+    if (schedule == null) return const Scaffold(backgroundColor: Colors.transparent);
 
     final scheme = Theme.of(context).colorScheme;
     final unit = ref.watch(userProfileProvider.select((p) => p.weightUnit));
@@ -40,6 +40,8 @@ class WorkoutSessionScreen extends ConsumerWidget {
     final exercises = schedule.exercises;
 
     return Scaffold(
+      // The route paints the background (see containerRoute).
+      backgroundColor: Colors.transparent,
       body: HeroSurface(
         tag: workoutHeroTag(scheduleId),
         borderRadius: 0,

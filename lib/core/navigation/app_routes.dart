@@ -38,3 +38,31 @@ Route<T> fadeRoute<T>(Widget page) {
         FadeTransition(opacity: animation, child: child),
   );
 }
+
+/// Route for the card -> full screen transition.
+///
+/// A scrim in the active theme's background color fades in behind the growing
+/// [HeroSurface] (same curve as the Hero), and fades out on the way back, so
+/// no blank or white page ever appears in between.
+Route<T> containerRoute<T>(Widget page) {
+  return PageRouteBuilder<T>(
+    opaque: true,
+    transitionDuration: const Duration(milliseconds: 450),
+    reverseTransitionDuration: const Duration(milliseconds: 450),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final fade = animation.drive(CurveTween(curve: Curves.fastOutSlowIn));
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          FadeTransition(
+            opacity: fade,
+            child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
+          ),
+          // Matters only when there is no Hero to fly (e.g. new workout).
+          FadeTransition(opacity: fade, child: child),
+        ],
+      );
+    },
+  );
+}

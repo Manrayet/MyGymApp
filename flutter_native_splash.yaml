@@ -1,0 +1,12 @@
+# Native launch screen: same background and logo as the Flutter loading screen.
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#F9F9FB"
+  color_dark: "#121212"
+  image: assets/splash/logo_light.png
+  image_dark: assets/splash/logo_dark.png
+  android_12:
+    color: "#F9F9FB"
+    color_dark: "#121212"
+    image: assets/splash/logo_light.png
+    image_dark: assets/splash/logo_dark.png
