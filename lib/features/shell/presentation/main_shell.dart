@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../account/presentation/account_screen.dart';
 import '../../home/presentation/home_screen.dart';
+import '../../stats/presentation/statistics_screen.dart';
 import '../../timer/presentation/timer_screen.dart';
-import 'placeholder_tab.dart';
 import 'widgets/app_bottom_bar.dart';
 
 /// Root of the app after onboarding: 4 tabs + bottom bar.
@@ -32,7 +32,7 @@ class _MainShellState extends State<MainShell> {
           children: const [
             HomeScreen(),
             TimerScreen(),
-            PlaceholderTab(icon: Icons.bar_chart_rounded, title: 'Statistics'),
+            StatisticsScreen(),
             AccountScreen(),
           ],
         ),

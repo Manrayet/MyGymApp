@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../features/profile/domain/entities/user_profile.dart';
 import '../../../../features/records/domain/entities/personal_record.dart';
+import '../../../../features/records/domain/entities/weight_entry.dart';
 import '../../../../features/schedule/domain/entities/workout_schedule.dart';
 import '../../data/json_storage_repository.dart';
 import '../../domain/app_data.dart';
@@ -64,6 +65,42 @@ class AppDataNotifier extends AsyncNotifier<AppData> {
   Future<void> deleteRecord(String id) => _commit(_current.copyWith(
         records: _current.records.where((r) => r.id != id).toList(),
       ));
+
+  // Statistics
+  /// Adds or replaces (same id) a body weight entry.
+  Future<void> upsertWeight(WeightEntry entry) => _commitWeights([
+        ..._current.weightEntries.where((e) => e.id != entry.id),
+        entry,
+      ]);
+
+  Future<void> deleteWeight(String id) => _commitWeights(
+        _current.weightEntries.where((e) => e.id != id).toList(),
+      );
+
+  /// Sorts by date and keeps the profile weight on the latest entry.
+  Future<void> _commitWeights(List<WeightEntry> entries) {
+    entries.sort((a, b) => a.date.compareTo(b.date));
+    return _commit(
+      _current.copyWith(
+        weightEntries: entries,
+        profile: entries.isEmpty
+            ? _current.profile
+            : _current.profile.copyWith(weightKg: entries.last.weightKg),
+      ),
+    );
+  }
+
+  Future<void> trackExercise(String name) {
+    final value = name.trim();
+    final exists = _current.trackedExercises
+        .any((e) => e.toLowerCase() == value.toLowerCase());
+    if (value.isEmpty || exists) return Future<void>.value();
+    return _commit(
+      _current.copyWith(
+        trackedExercises: [..._current.trackedExercises, value],
+      ),
+    );
+  }
 
   // Backup / restore / reset
   Future<void> importFromJsonString(String raw) async {

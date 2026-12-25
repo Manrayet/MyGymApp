@@ -2,6 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import '../../../features/profile/domain/entities/user_profile.dart';
 import '../../../features/records/domain/entities/personal_record.dart';
+import '../../../features/records/domain/entities/weight_entry.dart';
 import '../../../features/schedule/domain/entities/workout_schedule.dart';
 
 part 'app_data.g.dart';
@@ -14,6 +15,8 @@ class AppData {
     required this.profile,
     this.schedules = const [],
     this.records = const [],
+    this.weightEntries = const [],
+    this.trackedExercises = const [],
   });
 
   static const int currentSchemaVersion = 1;
@@ -29,16 +32,28 @@ class AppData {
   @JsonKey(defaultValue: <PersonalRecord>[])
   final List<PersonalRecord> records;
 
+  /// Body weight history.
+  @JsonKey(defaultValue: <WeightEntry>[])
+  final List<WeightEntry> weightEntries;
+
+  /// Exercises shown in Statistics, even with no record yet.
+  @JsonKey(defaultValue: <String>[])
+  final List<String> trackedExercises;
+
   AppData copyWith({
     UserProfile? profile,
     List<WorkoutSchedule>? schedules,
     List<PersonalRecord>? records,
+    List<WeightEntry>? weightEntries,
+    List<String>? trackedExercises,
   }) {
     return AppData(
       schemaVersion: schemaVersion,
       profile: profile ?? this.profile,
       schedules: schedules ?? this.schedules,
       records: records ?? this.records,
+      weightEntries: weightEntries ?? this.weightEntries,
+      trackedExercises: trackedExercises ?? this.trackedExercises,
     );
   }
 

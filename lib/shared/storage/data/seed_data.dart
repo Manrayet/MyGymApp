@@ -1,6 +1,7 @@
 import '../../../core/utils/id_generator.dart';
 import '../../../features/profile/domain/entities/user_profile.dart';
 import '../../../features/records/domain/entities/personal_record.dart';
+import '../../../features/records/domain/entities/weight_entry.dart';
 import '../../../features/schedule/domain/entities/exercise_item.dart';
 import '../../../features/schedule/domain/entities/workout_schedule.dart';
 import '../domain/app_data.dart';
@@ -34,6 +35,16 @@ abstract final class SeedData {
 
     return AppData(
       profile: const UserProfile(),
+      weightEntries: [
+        for (final (daysAgo, kg) in const [
+          (75, 72.0),
+          (58, 71.2),
+          (41, 71.8),
+          (24, 70.6),
+          (6, 70.0),
+        ])
+          WeightEntry(id: generateId(), weightKg: kg, date: day(-daysAgo)),
+      ],
       schedules: [
         WorkoutSchedule(
           id: generateId(),

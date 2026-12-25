@@ -19,6 +19,16 @@ AppData _$AppDataFromJson(Map<String, dynamic> json) => AppData(
           ?.map((e) => PersonalRecord.fromJson(e as Map<String, dynamic>))
           .toList() ??
       [],
+  weightEntries:
+      (json['weightEntries'] as List<dynamic>?)
+          ?.map((e) => WeightEntry.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
+  trackedExercises:
+      (json['trackedExercises'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      [],
 );
 
 Map<String, dynamic> _$AppDataToJson(AppData instance) => <String, dynamic>{
@@ -26,4 +36,6 @@ Map<String, dynamic> _$AppDataToJson(AppData instance) => <String, dynamic>{
   'profile': instance.profile.toJson(),
   'schedules': instance.schedules.map((e) => e.toJson()).toList(),
   'records': instance.records.map((e) => e.toJson()).toList(),
+  'weightEntries': instance.weightEntries.map((e) => e.toJson()).toList(),
+  'trackedExercises': instance.trackedExercises,
 };

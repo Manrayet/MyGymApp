@@ -66,3 +66,39 @@ Route<T> containerRoute<T>(Widget page) {
     },
   );
 }
+
+/// Uniform transition of the detail screens: short fade + rise + scale
+/// (easeOutCubic) over a backdrop in the active theme's background color, so
+/// there is never a flash or an abrupt change of surface.
+Route<T> detailRoute<T>(Widget page) {
+  return PageRouteBuilder<T>(
+    opaque: true,
+    transitionDuration: const Duration(milliseconds: 340),
+    reverseTransitionDuration: const Duration(milliseconds: 280),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          FadeTransition(
+            opacity: curved,
+            child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
+          ),
+          FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: curved.drive(
+                Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero),
+              ),
+              child: ScaleTransition(
+                scale: curved.drive(Tween<double>(begin: 0.97, end: 1)),
+                child: child,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
