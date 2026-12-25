@@ -9,9 +9,7 @@ import 'time_format.dart';
 import 'timer_button.dart';
 
 class RepTimerView extends ConsumerWidget {
-  const RepTimerView({super.key, required this.advanced});
-
-  final bool advanced;
+  const RepTimerView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,10 +17,10 @@ class RepTimerView extends ConsumerWidget {
     final notifier = ref.read(repTimerProvider.notifier);
     final ringSize = math.min(
       MediaQuery.sizeOf(context).width - 140,
-      advanced ? 200.0 : 260.0,
+      200.0,
     );
     final quit = TimerButton(
-      label: advanced ? 'Quit' : 'Stop',
+      label: 'Quit',
       onPressed: notifier.quit,
     );
 
@@ -35,12 +33,10 @@ class RepTimerView extends ConsumerWidget {
             ProgressRing(
               size: ringSize,
               progress: state.status == TimerStatus.idle ? 0 : state.depth,
-              child: _RingLabel(state: state, advanced: advanced),
+              child: _RingLabel(state: state),
             ),
-            if (advanced) ...[
-              const SizedBox(height: 24),
-              _Phases(state: state, notifier: notifier),
-            ],
+            const SizedBox(height: 24),
+            _Phases(state: state, notifier: notifier),
             const SizedBox(height: 32),
             TimerButtonRow(
               children: switch (state.status) {
@@ -76,12 +72,11 @@ class RepTimerView extends ConsumerWidget {
   }
 }
 
-/// Simple: rep count. Advanced: seconds of the current phase + rep count.
+/// Seconds of the current phase + rep count.
 class _RingLabel extends StatelessWidget {
-  const _RingLabel({required this.state, required this.advanced});
+  const _RingLabel({required this.state});
 
   final RepTimerState state;
-  final bool advanced;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +86,7 @@ class _RingLabel extends StatelessWidget {
     );
     final idle = state.status == TimerStatus.idle;
     final phase = state.phase == RepPhase.eccentric ? 'DOWN' : 'UP';
-    final showSeconds = advanced && !idle;
+    final showSeconds = !idle;
     final reps = state.reps == 1 ? '1 rep' : '${state.reps} reps';
 
     return Column(
@@ -102,7 +97,7 @@ class _RingLabel extends StatelessWidget {
         Text(
           showSeconds ? '${state.secondsLeft}' : '${state.reps}',
           style: TextStyle(
-            fontSize: advanced ? 56 : 80,
+            fontSize: 56,
             height: 1.1,
             fontWeight: FontWeight.w700,
             fontFeatures: tabularFigures,

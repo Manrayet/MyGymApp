@@ -4,51 +4,62 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mygymapp/app.dart';
 import 'package:mygymapp/features/profile/domain/entities/user_profile.dart';
 import 'package:mygymapp/features/timer/presentation/timer_screen.dart';
+import 'package:mygymapp/features/timer/presentation/widgets/stopwatch_view.dart';
 import 'package:mygymapp/shared/storage/presentation/providers/storage_providers.dart';
 
 import 'helpers/fake_storage_repository.dart';
 
+Future<ProviderContainer> _pumpTimer(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        storageRepositoryProvider.overrideWithValue(FakeStorageRepository()),
+      ],
+      child: const MyGymApp(home: Scaffold(body: TimerScreen())),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(TimerScreen)));
+}
+
 void main() {
-  testWidgets('view preference is saved and laps work', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+  testWidgets('header style comes from the profile; pages swipe and tap',
+      (tester) async {
+    final container = await _pumpTimer(tester);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          storageRepositoryProvider.overrideWithValue(FakeStorageRepository()),
-        ],
-        child: const MyGymApp(home: Scaffold(body: TimerScreen())),
-      ),
-    );
+    expect(find.text('Rep Timer'), findsOneWidget); // labelled header
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('Start'), findsOneWidget);
-    expect(find.text('Sets'), findsNothing);
+    expect(find.byType(StopwatchDigits), findsOneWidget);
 
-    await tester.tap(find.text('Advanced'));
+    await container
+        .read(appDataProvider.notifier)
+        .updateProfile((p) => p.copyWith(timerHeader: TimerHeaderStyle.dots));
     await tester.pumpAndSettle();
-    expect(find.text('Sets'), findsOneWidget);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(TimerScreen)));
+    expect(find.text('Rep Timer'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('timer-dot-repTimer')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Eccentric'), findsOneWidget);
+  });
+
+  testWidgets('long press edits and saves a preset', (tester) async {
+    final container = await _pumpTimer(tester);
+
+    await tester.longPress(find.text('0:30'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit preset'), findsOneWidget);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
     expect(
-      container.read(appDataProvider).requireValue.profile.timerView,
-      TimerViewMode.advanced,
+      container.read(appDataProvider).requireValue.profile.timerPresets,
+      [30, 60, 120],
     );
-
-    await tester.tap(find.text('Stopwatch'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Start'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('Lap'));
-    await tester.pump();
-    expect(find.textContaining('Lap 1'), findsOneWidget);
-
-    await tester.tap(find.text('Pause'));
-    await tester.pump();
-    await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
-    expect(find.text('No laps yet'), findsOneWidget);
+    expect(find.text('Edit preset'), findsNothing);
   });
 }

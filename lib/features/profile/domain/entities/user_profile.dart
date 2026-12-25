@@ -14,8 +14,9 @@ enum HeightUnit {
 
 enum AppThemeMode { system, light, dark }
 
-/// How much detail the Timer screen shows.
-enum TimerViewMode { simple, advanced }
+/// Header of the Timer tab: [dots] = minimal page indicator,
+/// [segmented] = labelled "Timer / Stopwatch / Rep Timer".
+enum TimerHeaderStyle { dots, segmented }
 
 enum FitnessGoal { buildMuscle, loseFat, getStronger, stayFit }
 
@@ -32,8 +33,8 @@ class UserProfile {
     this.themeMode = AppThemeMode.system,
     this.goal = FitnessGoal.buildMuscle,
     this.onboardingCompleted = false,
-    this.timerView = TimerViewMode.simple,
-    this.timerVibration = true,
+    this.timerHeader = TimerHeaderStyle.segmented,
+    this.timerPresets = defaultTimerPresets,
   });
 
   @JsonKey(defaultValue: '')
@@ -67,13 +68,16 @@ class UserProfile {
   final bool onboardingCompleted;
 
   @JsonKey(
-    defaultValue: TimerViewMode.simple,
-    unknownEnumValue: TimerViewMode.simple,
+    defaultValue: TimerHeaderStyle.segmented,
+    unknownEnumValue: TimerHeaderStyle.segmented,
   )
-  final TimerViewMode timerView;
+  final TimerHeaderStyle timerHeader;
 
-  @JsonKey(defaultValue: true)
-  final bool timerVibration;
+  /// Quick presets of the countdown timer, in seconds.
+  @JsonKey(defaultValue: defaultTimerPresets)
+  final List<int> timerPresets;
+
+  static const List<int> defaultTimerPresets = [30, 60, 120];
 
   UserProfile copyWith({
     String? name,
@@ -84,8 +88,8 @@ class UserProfile {
     AppThemeMode? themeMode,
     FitnessGoal? goal,
     bool? onboardingCompleted,
-    TimerViewMode? timerView,
-    bool? timerVibration,
+    TimerHeaderStyle? timerHeader,
+    List<int>? timerPresets,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -96,8 +100,8 @@ class UserProfile {
       themeMode: themeMode ?? this.themeMode,
       goal: goal ?? this.goal,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
-      timerView: timerView ?? this.timerView,
-      timerVibration: timerVibration ?? this.timerVibration,
+      timerHeader: timerHeader ?? this.timerHeader,
+      timerPresets: timerPresets ?? this.timerPresets,
     );
   }
 

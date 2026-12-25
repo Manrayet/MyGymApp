@@ -37,36 +37,16 @@ void main() {
     expect(state().status, TimerStatus.finished);
   });
 
-  testWidgets('countdown repeats for each set', (tester) async {
-    final c = _container();
-    final timer = c.read(countdownProvider.notifier);
-    CountdownState state() => c.read(countdownProvider);
-
-    timer.setDuration(5);
-    timer.setSets(2);
-    timer.start(repeat: true);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 5));
-    expect(state().currentSet, 2);
-    expect(state().status, TimerStatus.running);
-
-    await tester.pump(const Duration(seconds: 5));
-    expect(state().status, TimerStatus.finished);
-  });
-
-  testWidgets('stopwatch counts up and records laps', (tester) async {
+  testWidgets('stopwatch counts up, pauses and resets', (tester) async {
     final c = _container();
     final watch = c.read(stopwatchProvider.notifier);
 
     watch.start();
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
-    watch.lap();
+    watch.pause();
     await tester.pump(const Duration(seconds: 3));
-    watch.lap();
-
-    expect(c.read(stopwatchProvider).laps, [2000, 5000]);
-    expect(c.read(stopwatchProvider).splits, [2000, 3000]);
+    expect(c.read(stopwatchProvider).elapsedMs, 2000);
 
     watch.reset();
     expect(c.read(stopwatchProvider).elapsedMs, 0);

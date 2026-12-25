@@ -2,7 +2,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/haptics.dart';
-import '../../../profile/presentation/providers/profile_providers.dart';
 
 enum TimerMode { timer, stopwatch, repTimer }
 
@@ -28,54 +27,28 @@ class CountdownState {
   const CountdownState({
     this.status = TimerStatus.idle,
     this.durationSeconds = 90,
-    this.sets = 1,
-    this.currentSet = 1,
-    this.totalSets = 1,
     this.remainingMs = 90000,
-    this.extraMs = 0,
   });
 
   final TimerStatus status;
-
-  /// Configured duration.
   final int durationSeconds;
-
-  /// Configured repetitions (advanced view).
-  final int sets;
-
-  /// Progress of the running countdown.
-  final int currentSet;
-  final int totalSets;
   final int remainingMs;
-
-  /// Time added with "+15 s" to the current set.
-  final int extraMs;
 
   int get totalMs => durationSeconds * 1000;
 
   /// Remaining fraction, 1.0 -> 0.0.
-  double get progress {
-    final run = totalMs + extraMs;
-    return run == 0 ? 0 : (remainingMs / run).clamp(0.0, 1.0).toDouble();
-  }
+  double get progress =>
+      totalMs == 0 ? 0 : (remainingMs / totalMs).clamp(0.0, 1.0).toDouble();
 
   CountdownState copyWith({
     TimerStatus? status,
     int? durationSeconds,
-    int? sets,
-    int? currentSet,
-    int? totalSets,
     int? remainingMs,
-    int? extraMs,
   }) {
     return CountdownState(
       status: status ?? this.status,
       durationSeconds: durationSeconds ?? this.durationSeconds,
-      sets: sets ?? this.sets,
-      currentSet: currentSet ?? this.currentSet,
-      totalSets: totalSets ?? this.totalSets,
       remainingMs: remainingMs ?? this.remainingMs,
-      extraMs: extraMs ?? this.extraMs,
     );
   }
 }
@@ -99,19 +72,8 @@ class CountdownNotifier extends Notifier<CountdownState> {
     state = state.copyWith(durationSeconds: value, remainingMs: value * 1000);
   }
 
-  void setSets(int sets) {
-    if (state.status != TimerStatus.idle) return;
-    state = state.copyWith(sets: sets.clamp(1, 10).toInt());
-  }
-
-  /// [repeat] restarts automatically for the configured number of sets.
-  void start({bool repeat = false}) {
+  void start() {
     if (state.totalMs == 0) return;
-    state = state.copyWith(
-      currentSet: 1,
-      totalSets: repeat ? state.sets : 1,
-      extraMs: 0,
-    );
     _run(state.totalMs);
   }
 
@@ -126,26 +88,11 @@ class CountdownNotifier extends Notifier<CountdownState> {
     _run(state.remainingMs);
   }
 
-  void addSeconds(int seconds) {
-    final active = state.status == TimerStatus.running ||
-        state.status == TimerStatus.paused;
-    if (!active) return;
-    final ms = seconds * 1000;
-    _baseMs += ms;
-    state = state.copyWith(
-      remainingMs: state.remainingMs + ms,
-      extraMs: state.extraMs + ms,
-    );
-  }
-
   void quit() {
     _ticker?.stop();
     state = state.copyWith(
       status: TimerStatus.idle,
-      currentSet: 1,
-      totalSets: 1,
       remainingMs: state.totalMs,
-      extraMs: 0,
     );
   }
 
@@ -162,21 +109,9 @@ class CountdownNotifier extends Notifier<CountdownState> {
       state = state.copyWith(remainingMs: remaining);
       return;
     }
-
-    if (ref.read(userProfileProvider).timerVibration) Haptics.vibrate();
-
-    if (state.currentSet < state.totalSets) {
-      // Next set on the same ticker.
-      _baseMs = elapsed.inMilliseconds + state.totalMs;
-      state = state.copyWith(
-        currentSet: state.currentSet + 1,
-        remainingMs: state.totalMs,
-        extraMs: 0,
-      );
-    } else {
-      _ticker?.stop();
-      state = state.copyWith(status: TimerStatus.finished, remainingMs: 0);
-    }
+    _ticker?.stop();
+    state = state.copyWith(status: TimerStatus.finished, remainingMs: 0);
+    Haptics.vibrate(); // always on: the end of a rest must be noticed
   }
 }
 
@@ -188,33 +123,15 @@ final countdownProvider =
 // ---------------------------------------------------------------------------
 
 class StopwatchState {
-  const StopwatchState({
-    this.status = TimerStatus.idle,
-    this.elapsedMs = 0,
-    this.laps = const [],
-  });
+  const StopwatchState({this.status = TimerStatus.idle, this.elapsedMs = 0});
 
   final TimerStatus status;
   final int elapsedMs;
 
-  /// Total elapsed time at each lap, oldest first.
-  final List<int> laps;
-
-  /// Duration of each lap, oldest first.
-  List<int> get splits => [
-        for (var i = 0; i < laps.length; i++)
-          laps[i] - (i == 0 ? 0 : laps[i - 1]),
-      ];
-
-  StopwatchState copyWith({
-    TimerStatus? status,
-    int? elapsedMs,
-    List<int>? laps,
-  }) {
+  StopwatchState copyWith({TimerStatus? status, int? elapsedMs}) {
     return StopwatchState(
       status: status ?? this.status,
       elapsedMs: elapsedMs ?? this.elapsedMs,
-      laps: laps ?? this.laps,
     );
   }
 }
@@ -246,11 +163,6 @@ class StopwatchNotifier extends Notifier<StopwatchState> {
     if (state.status != TimerStatus.running) return;
     _ticker?.stop();
     state = state.copyWith(status: TimerStatus.paused);
-  }
-
-  void lap() {
-    if (state.status != TimerStatus.running) return;
-    state = state.copyWith(laps: [...state.laps, state.elapsedMs]);
   }
 
   void reset() {
@@ -390,12 +302,10 @@ class RepTimerNotifier extends Notifier<RepTimerState> {
       reps: _baseReps + total ~/ previous.cycleMs,
     );
 
-    if (ref.read(userProfileProvider).timerVibration) {
-      if (next.reps != previous.reps) {
-        Haptics.medium();
-      } else if (next.phase != previous.phase) {
-        Haptics.light();
-      }
+    if (next.reps != previous.reps) {
+      Haptics.medium();
+    } else if (next.phase != previous.phase) {
+      Haptics.light();
     }
     state = next;
   }

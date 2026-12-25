@@ -3,34 +3,27 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/haptics.dart';
 import '../../../../core/widgets/progress_ring.dart';
 import '../../../../shared/storage/presentation/providers/storage_providers.dart';
+import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../providers/timer_providers.dart';
+import 'duration_picker.dart';
+import 'preset_dialog.dart';
 import 'time_format.dart';
 import 'timer_button.dart';
-import 'wheel_picker.dart';
 
-const List<int> _presets = [30, 60, 120];
-
+/// Idle: Minutes : Seconds picker + quick presets. Running: progress ring.
 class CountdownView extends ConsumerWidget {
-  const CountdownView({super.key, required this.advanced});
-
-  final bool advanced;
+  const CountdownView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(countdownProvider);
     final notifier = ref.read(countdownProvider.notifier);
-    final idle = state.status == TimerStatus.idle;
     final ringSize = math.min(MediaQuery.sizeOf(context).width - 112, 260.0);
-
-    final ring = ProgressRing(
-      size: idle && !advanced ? ringSize - 20 : ringSize,
-      strokeWidth: 16,
-      progress: state.progress,
-      child: _RingLabel(state: state, advanced: advanced),
-    );
+    final quit = TimerButton(label: 'Quit', onPressed: notifier.quit);
 
     return Center(
       child: SingleChildScrollView(
@@ -38,99 +31,73 @@ class CountdownView extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (idle && advanced) ...[
-              _Pickers(state: state, onChanged: notifier.setDuration),
-              const SizedBox(height: 16),
-              _Presets(state: state, onSelected: notifier.setDuration),
-              const SizedBox(height: 16),
-              _Options(state: state),
+            if (state.status == TimerStatus.idle) ...[
+              DurationPicker(
+                seconds: state.durationSeconds,
+                onChanged: notifier.setDuration,
+              ),
+              const SizedBox(height: 20),
+              const _Presets(),
             ] else
-              ring,
-            if (idle && !advanced) ...[
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: () =>
-                        notifier.setDuration(state.durationSeconds - 15),
-                    child: const Text('−15s'),
-                  ),
-                  const SizedBox(width: 8),
-                  _Presets(state: state, onSelected: notifier.setDuration),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () =>
-                        notifier.setDuration(state.durationSeconds + 15),
-                    child: const Text('+15s'),
-                  ),
-                ],
+              ProgressRing(
+                size: ringSize,
+                strokeWidth: 16,
+                progress: state.progress,
+                child: _RingLabel(state: state),
               ),
-            ],
-            if (!idle && advanced) ...[
-              const SizedBox(height: 16),
-              OutlinedButton(
-                onPressed: state.status == TimerStatus.finished
-                    ? null
-                    : () => notifier.addSeconds(15),
-                child: const Text('+15 s'),
-              ),
-            ],
-            const SizedBox(height: 32),
-            _buttons(state, notifier),
+            const SizedBox(height: 40),
+            TimerButtonRow(
+              children: switch (state.status) {
+                TimerStatus.idle => [
+                    TimerButton(
+                      label: 'Start',
+                      primary: true,
+                      onPressed: state.totalMs == 0 ? null : notifier.start,
+                    ),
+                  ],
+                TimerStatus.running => [
+                    quit,
+                    TimerButton(
+                      label: 'Pause',
+                      primary: true,
+                      onPressed: notifier.pause,
+                    ),
+                  ],
+                TimerStatus.paused => [
+                    quit,
+                    TimerButton(
+                      label: 'Resume',
+                      primary: true,
+                      onPressed: notifier.resume,
+                    ),
+                  ],
+                TimerStatus.finished => [
+                    quit,
+                    TimerButton(
+                      label: 'Restart',
+                      primary: true,
+                      onPressed: notifier.start,
+                    ),
+                  ],
+              },
+            ),
           ],
         ),
       ),
     );
   }
-
-  Widget _buttons(CountdownState state, CountdownNotifier notifier) {
-    void start() => notifier.start(repeat: advanced);
-    final quit = TimerButton(
-      label: advanced ? 'Quit' : 'Reset',
-      onPressed: notifier.quit,
-    );
-
-    return TimerButtonRow(
-      children: switch (state.status) {
-        TimerStatus.idle => [
-            TimerButton(
-              label: 'Start',
-              primary: true,
-              onPressed: state.totalMs == 0 ? null : start,
-            ),
-          ],
-        TimerStatus.running => [
-            quit,
-            TimerButton(label: 'Pause', primary: true, onPressed: notifier.pause),
-          ],
-        TimerStatus.paused => [
-            quit,
-            TimerButton(label: 'Resume', primary: true, onPressed: notifier.resume),
-          ],
-        TimerStatus.finished => [
-            quit,
-            TimerButton(label: 'Restart', primary: true, onPressed: start),
-          ],
-      },
-    );
-  }
 }
 
 class _RingLabel extends StatelessWidget {
-  const _RingLabel({required this.state, required this.advanced});
+  const _RingLabel({required this.state});
 
   final CountdownState state;
-  final bool advanced;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final note = switch (state.status) {
-      TimerStatus.finished => "Time's up",
-      TimerStatus.paused => 'Paused',
-      _ => null,
-    };
+    final muted = TextStyle(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -143,174 +110,86 @@ class _RingLabel extends StatelessWidget {
             fontFeatures: tabularFigures,
           ),
         ),
-        if (advanced && state.totalSets > 1)
-          Text(
-            'Set ${state.currentSet} of ${state.totalSets}',
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
-        if (note != null)
-          Text(note, style: TextStyle(color: scheme.onSurfaceVariant)),
+        if (state.status == TimerStatus.finished)
+          Text("Time's up", style: muted),
+        if (state.status == TimerStatus.paused) Text('Paused', style: muted),
       ],
     );
   }
 }
 
-class _Pickers extends StatelessWidget {
-  const _Pickers({required this.state, required this.onChanged});
+/// Three quick presets saved in the JSON profile. Tap = use, long press = edit.
+class _Presets extends ConsumerWidget {
+  const _Presets();
 
-  final CountdownState state;
-  final ValueChanged<int> onChanged;
+  Future<void> _edit(
+    BuildContext context,
+    WidgetRef ref,
+    List<int> presets,
+    int index,
+  ) async {
+    Haptics.medium();
+    // Read the notifiers before the await.
+    final data = ref.read(appDataProvider.notifier);
+    final timer = ref.read(countdownProvider.notifier);
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final minutes = state.durationSeconds ~/ 60;
-    final seconds = state.durationSeconds % 60;
+    final seconds = await showPresetDialog(context, seconds: presets[index]);
+    if (seconds == null) return;
 
-    Widget label(String text) => SizedBox(
-          width: 96,
-          child: Center(
-            child: Text(text, style: TextStyle(color: scheme.onSurfaceVariant)),
-          ),
-        );
-
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [label('Minutes'), const SizedBox(width: 24), label('Seconds')],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            WheelPicker(
-              count: 60,
-              value: minutes,
-              onChanged: (m) => onChanged(m * 60 + seconds),
-            ),
-            const SizedBox(
-              width: 24,
-              child: Center(
-                child: Text(
-                  ':',
-                  style: TextStyle(fontSize: 36, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ),
-            WheelPicker(
-              count: 60,
-              value: seconds,
-              onChanged: (s) => onChanged(minutes * 60 + s),
-            ),
-          ],
-        ),
-      ],
-    );
+    final updated = [...presets]..[index] = seconds;
+    timer.setDuration(seconds);
+    await data.updateProfile((p) => p.copyWith(timerPresets: updated));
   }
-}
-
-class _Presets extends StatelessWidget {
-  const _Presets({required this.state, required this.onSelected});
-
-  final CountdownState state;
-  final ValueChanged<int> onSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final saved = ref.watch(userProfileProvider.select((p) => p.timerPresets));
+    // Guard against a hand-edited or imported JSON file.
+    final presets = saved.length == 3 ? saved : UserProfile.defaultTimerPresets;
+    final selected =
+        ref.watch(countdownProvider.select((s) => s.durationSeconds));
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final seconds in _presets)
+        for (var i = 0; i < presets.length; i++)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: GestureDetector(
-              onTap: () => onSelected(seconds),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: ShapeDecoration(
-                  color: state.durationSeconds == seconds
-                      ? scheme.primary
-                      : scheme.surfaceContainerHighest,
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(
-                  '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: state.durationSeconds == seconds
-                        ? scheme.onPrimary
-                        : scheme.onSurface,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Semantics(
+              button: true,
+              selected: selected == presets[i],
+              onLongPressHint: 'Edit preset',
+              child: GestureDetector(
+                onTap: () => ref
+                    .read(countdownProvider.notifier)
+                    .setDuration(presets[i]),
+                onLongPress: () => _edit(context, ref, presets, i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  decoration: ShapeDecoration(
+                    color: selected == presets[i]
+                        ? scheme.primary
+                        : scheme.surfaceContainerHighest,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(
+                    '${presets[i] ~/ 60}:${(presets[i] % 60).toString().padLeft(2, '0')}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: tabularFigures,
+                      color: selected == presets[i]
+                          ? scheme.onPrimary
+                          : scheme.onSurface,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Advanced options: repeated sets and vibration.
-class _Options extends ConsumerWidget {
-  const _Options({required this.state});
-
-  final CountdownState state;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final vibration =
-        ref.watch(userProfileProvider.select((p) => p.timerVibration));
-    final notifier = ref.read(countdownProvider.notifier);
-
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 320),
-      padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const Expanded(child: Text('Sets')),
-              IconButton(
-                tooltip: 'Fewer sets',
-                onPressed: state.sets > 1
-                    ? () => notifier.setSets(state.sets - 1)
-                    : null,
-                icon: const Icon(Icons.remove_rounded),
-              ),
-              Text(
-                '${state.sets}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-              IconButton(
-                tooltip: 'More sets',
-                onPressed: state.sets < 10
-                    ? () => notifier.setSets(state.sets + 1)
-                    : null,
-                icon: const Icon(Icons.add_rounded),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              const Expanded(child: Text('Vibration')),
-              Switch(
-                value: vibration,
-                onChanged: (v) => ref
-                    .read(appDataProvider.notifier)
-                    .updateProfile((p) => p.copyWith(timerVibration: v)),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

@@ -39,6 +39,18 @@ UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => UserProfile(
       ) ??
       FitnessGoal.buildMuscle,
   onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
+  timerHeader:
+      $enumDecodeNullable(
+        _$TimerHeaderStyleEnumMap,
+        json['timerHeader'],
+        unknownValue: TimerHeaderStyle.segmented,
+      ) ??
+      TimerHeaderStyle.segmented,
+  timerPresets:
+      (json['timerPresets'] as List<dynamic>?)
+          ?.map((e) => (e as num).toInt())
+          .toList() ??
+      [30, 60, 120],
 );
 
 Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
@@ -51,6 +63,8 @@ Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
       'themeMode': _$AppThemeModeEnumMap[instance.themeMode]!,
       'goal': _$FitnessGoalEnumMap[instance.goal]!,
       'onboardingCompleted': instance.onboardingCompleted,
+      'timerHeader': _$TimerHeaderStyleEnumMap[instance.timerHeader]!,
+      'timerPresets': instance.timerPresets,
     };
 
 const _$WeightUnitEnumMap = {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lbs'};
@@ -68,4 +82,9 @@ const _$FitnessGoalEnumMap = {
   FitnessGoal.loseFat: 'loseFat',
   FitnessGoal.getStronger: 'getStronger',
   FitnessGoal.stayFit: 'stayFit',
+};
+
+const _$TimerHeaderStyleEnumMap = {
+  TimerHeaderStyle.dots: 'dots',
+  TimerHeaderStyle.segmented: 'segmented',
 };
