@@ -33,6 +33,7 @@ class CountdownView extends ConsumerWidget {
           children: [
             if (state.status == TimerStatus.idle) ...[
               DurationPicker(
+                large: true,
                 seconds: state.durationSeconds,
                 onChanged: notifier.setDuration,
               ),

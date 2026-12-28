@@ -11,6 +11,7 @@ class ExerciseItem {
     this.reps = 10,
     this.weightKg = 0,
     this.completed = false,
+    this.templateId,
   });
 
   final String id;
@@ -29,6 +30,12 @@ class ExerciseItem {
   @JsonKey(defaultValue: false)
   final bool completed;
 
+  /// Identity shared by the same exercise across duplicated workouts.
+  final String? templateId;
+
+  /// Key used to match exercises between duplicates.
+  String get syncKey => templateId ?? id;
+
   ExerciseItem copyWith({
     String? id,
     String? name,
@@ -36,6 +43,7 @@ class ExerciseItem {
     int? reps,
     double? weightKg,
     bool? completed,
+    String? templateId,
   }) {
     return ExerciseItem(
       id: id ?? this.id,
@@ -44,6 +52,7 @@ class ExerciseItem {
       reps: reps ?? this.reps,
       weightKg: weightKg ?? this.weightKg,
       completed: completed ?? this.completed,
+      templateId: templateId ?? this.templateId,
     );
   }
 

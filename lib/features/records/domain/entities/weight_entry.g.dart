@@ -11,6 +11,7 @@ WeightEntry _$WeightEntryFromJson(Map<String, dynamic> json) => WeightEntry(
   weightKg: (json['weightKg'] as num).toDouble(),
   date: DateTime.parse(json['date'] as String),
   photo: json['photo'] as String?,
+  heightCm: (json['heightCm'] as num?)?.toDouble(),
 );
 
 Map<String, dynamic> _$WeightEntryToJson(WeightEntry instance) =>
@@ -19,4 +20,5 @@ Map<String, dynamic> _$WeightEntryToJson(WeightEntry instance) =>
       'weightKg': instance.weightKg,
       'date': instance.date.toIso8601String(),
       'photo': instance.photo,
+      'heightCm': instance.heightCm,
     };

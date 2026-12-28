@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_surfaces.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/format_utils.dart';
 
@@ -32,7 +33,7 @@ class HistoryChart extends StatelessWidget {
   final ValueChanged<String?> onSelected;
   final String emptyText;
 
-  static const double _height = 200;
+  static const double _height = 224;
 
   void _onTap(double dx, double width) {
     var best = 0;
@@ -56,9 +57,9 @@ class HistoryChart extends StatelessWidget {
     final tooltip = selected == null ? null : labelOf(points[selected].value);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 12, 12, 8),
+      padding: const EdgeInsets.fromLTRB(16, 18, 20, 14),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: scheme.cardFill,
         borderRadius: BorderRadius.circular(24),
       ),
       child: SizedBox(
@@ -116,10 +117,10 @@ class _ChartPainter extends CustomPainter {
   final Color bubble;
   final Color bubbleText;
 
-  static const double _left = 36;
-  static const double _right = 8;
-  static const double _top = 30;
-  static const double _bottom = 22;
+  static const double _left = 46;
+  static const double _right = 18;
+  static const double _top = 36;
+  static const double _bottom = 34;
 
   static double xOf(int i, int count, double width) {
     final plot = width - _left - _right;
@@ -189,7 +190,7 @@ class _ChartPainter extends CustomPainter {
       final date = points[i].date;
       final tp = _text('${date.day} ${AppDates.monthShort(date.month)}', muted);
       final x = (dots[i].dx - tp.width / 2).clamp(0.0, size.width - tp.width);
-      tp.paint(canvas, Offset(x.toDouble(), baseline + 6));
+      tp.paint(canvas, Offset(x.toDouble(), baseline + 14));
     }
 
     for (final dot in dots) {

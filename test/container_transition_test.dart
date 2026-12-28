@@ -34,7 +34,7 @@ void main() {
     final pageLayer = tester.widget<Opacity>(
       find
           .ancestor(
-            of: find.text('Add exercise'),
+            of: find.byType(ReorderableListView),
             matching: find.byType(Opacity),
           )
           .first,
@@ -42,6 +42,6 @@ void main() {
     expect(pageLayer.opacity, greaterThan(0.9));
 
     await tester.pumpAndSettle();
-    expect(find.text('Add exercise'), findsNothing);
+    expect(find.byType(ReorderableListView), findsNothing);
   });
 }

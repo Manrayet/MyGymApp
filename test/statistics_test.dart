@@ -62,7 +62,9 @@ void main() {
     await tester.tap(find.text('Modify'));
     await tester.pumpAndSettle();
     expect(find.text('Modify weight'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '69');
+    // Modify also offers the optional height of this record.
+    expect(find.text('Height in cm (optional)'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '69');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(data().profile.weightKg, 69);

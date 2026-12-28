@@ -27,6 +27,8 @@ class _MainShellState extends State<MainShell> {
         if (!didPop) setState(() => _index = 0);
       },
       child: Scaffold(
+        // Pages run behind the translucent navigation bar.
+        extendBody: true,
         body: IndexedStack(
           index: _index,
           children: const [

@@ -24,6 +24,11 @@ abstract final class WorkoutExporter {
     return b.toString();
   }
 
-  static String toJson(WorkoutSchedule s) =>
-      const JsonEncoder.withIndent('  ').convert(s.toJson());
+  /// Notes are private to the device, so they are never exported.
+  static String toJson(WorkoutSchedule s) {
+    final json = s.toJson()
+      ..remove('notes')
+      ..remove('seriesId');
+    return const JsonEncoder.withIndent('  ').convert(json);
+  }
 }

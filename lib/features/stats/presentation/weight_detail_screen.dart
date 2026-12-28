@@ -31,7 +31,6 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
     final profile = ref.watch(userProfileProvider);
     final unit = profile.weightUnit;
     final weights = ref.watch(weightEntriesProvider);
-    final meters = profile.heightCm / 100;
     // Resolve the photo folder early, so thumbnails and dialogs have it.
     ref.watch(photoDirectoryProvider);
 
@@ -85,7 +84,11 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
                       onTap: () => setState(() => _selectedId = w.id),
                       onModify: () => editWeight(context, ref, initial: w),
                       onRemove: () => removeWeight(context, ref, w),
-                      trailing: _Trailing(entry: w, meters: meters),
+                      trailing: _Trailing(
+                        entry: w,
+                        // A per-record height overrides the profile one.
+                        meters: (w.heightCm ?? profile.heightCm) / 100,
+                      ),
                     ),
                 ],
               ),

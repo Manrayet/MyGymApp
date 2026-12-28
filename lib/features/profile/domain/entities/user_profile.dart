@@ -18,6 +18,9 @@ enum AppThemeMode { system, light, dark }
 /// [segmented] = labelled "Timer / Stopwatch / Rep Timer".
 enum TimerHeaderStyle { dots, segmented }
 
+/// [system] follows the device (English when unsupported).
+enum AppLanguage { system, en, it, es, fr, de }
+
 enum FitnessGoal { buildMuscle, loseFat, getStronger, stayFit }
 
 /// User profile. Weight and height are ALWAYS stored in kg / cm.
@@ -35,6 +38,11 @@ class UserProfile {
     this.onboardingCompleted = false,
     this.timerHeader = TimerHeaderStyle.segmented,
     this.timerPresets = defaultTimerPresets,
+    this.avatar,
+    this.language = AppLanguage.system,
+    this.upcomingExtraDays = 0,
+    this.retentionMonths = 9,
+    this.hapticsEnabled = true,
   });
 
   @JsonKey(defaultValue: '')
@@ -79,6 +87,31 @@ class UserProfile {
 
   static const List<int> defaultTimerPresets = [30, 60, 120];
 
+  /// Avatar file name inside the app's `photos` folder.
+  final String? avatar;
+
+  @JsonKey(
+    defaultValue: AppLanguage.system,
+    unknownEnumValue: AppLanguage.system,
+  )
+  final AppLanguage language;
+
+  /// Days shown in "Upcoming" after the Sunday of the selected week.
+  @JsonKey(defaultValue: 0)
+  final int upcomingExtraDays;
+
+  /// Workouts older than this are deleted at launch. 0 = keep forever.
+  @JsonKey(defaultValue: 9)
+  final int retentionMonths;
+
+  /// Touch feedback. The end-of-timer vibration is always on.
+  @JsonKey(defaultValue: true)
+  final bool hapticsEnabled;
+
+  /// Sets or removes the avatar (copyWith cannot set a field back to null).
+  UserProfile withAvatar(String? file) =>
+      UserProfile.fromJson({...toJson(), 'avatar': file});
+
   UserProfile copyWith({
     String? name,
     double? weightKg,
@@ -90,6 +123,10 @@ class UserProfile {
     bool? onboardingCompleted,
     TimerHeaderStyle? timerHeader,
     List<int>? timerPresets,
+    AppLanguage? language,
+    int? upcomingExtraDays,
+    int? retentionMonths,
+    bool? hapticsEnabled,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -102,6 +139,11 @@ class UserProfile {
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       timerHeader: timerHeader ?? this.timerHeader,
       timerPresets: timerPresets ?? this.timerPresets,
+      avatar: avatar,
+      language: language ?? this.language,
+      upcomingExtraDays: upcomingExtraDays ?? this.upcomingExtraDays,
+      retentionMonths: retentionMonths ?? this.retentionMonths,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
     );
   }
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/format_utils.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../../../core/widgets/hero_surface.dart';
 import '../../../../core/widgets/round_icon_button.dart';
 import '../../../profile/domain/entities/user_profile.dart';
@@ -109,51 +109,100 @@ class WorkoutSessionScreen extends ConsumerWidget {
                 ),
               ),
               Expanded(
-                child: ListView(
+                // Long press an exercise to drag it to a new position.
+                child: ReorderableListView.builder(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                  children: [
-                    if (exercises.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Center(
-                          child: Text(
-                            'No exercises yet',
-                            style: TextStyle(color: scheme.onSurfaceVariant),
+                  buildDefaultDragHandles: false,
+                  itemCount: exercises.length,
+                  onReorderItem: (oldIndex, newIndex) => actions
+                      .reorderExercise(scheduleId, oldIndex, newIndex),
+                  proxyDecorator: (child, index, animation) => Material(
+                    color: scheme.surfaceContainerHighest,
+                    elevation: 6,
+                    borderRadius: BorderRadius.circular(16),
+                    child: child,
+                  ),
+                  itemBuilder: (context, i) => ReorderableDelayedDragStartListener(
+                    key: ValueKey(exercises[i].id),
+                    index: i,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _ExerciseRow(
+                          exercise: exercises[i],
+                          unit: unit,
+                          onToggle: () {
+                            Haptics.light();
+                            actions.toggleExercise(scheduleId, exercises[i].id);
+                          },
+                          onEdit: () => showExerciseDialog(
+                            context,
+                            ref,
+                            scheduleId: scheduleId,
+                            exercise: exercises[i],
                           ),
                         ),
-                      ),
-                    for (var i = 0; i < exercises.length; i++) ...[
-                      _ExerciseRow(
-                        exercise: exercises[i],
-                        unit: unit,
-                        onToggle: () {
-                          HapticFeedback.lightImpact();
-                          actions.toggleExercise(scheduleId, exercises[i].id);
-                        },
-                        onEdit: () => showExerciseDialog(
-                          context,
-                          ref,
-                          scheduleId: scheduleId,
-                          exercise: exercises[i],
-                        ),
-                      ),
-                      if (i < exercises.length - 1)
                         Divider(color: scheme.outlineVariant),
-                    ],
-                    const SizedBox(height: 24),
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          showExerciseDialog(context, ref, scheduleId: scheduleId),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add exercise'),
+                      ],
                     ),
-                  ],
+                  ),
+                  footer: _Footer(
+                    empty: exercises.isEmpty,
+                    notes: schedule.notes,
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Empty hint and, only when present, the private notes of this workout.
+class _Footer extends StatelessWidget {
+  const _Footer({required this.empty, required this.notes});
+
+  final bool empty;
+  final String? notes;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = notes;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (empty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Text(
+              'No exercises yet. Add one from the ••• menu.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+          ),
+        if (text != null) ...[
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Notes', style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Text(text),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

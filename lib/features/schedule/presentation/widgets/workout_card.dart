@@ -94,6 +94,8 @@ class WorkoutCard extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: schedule.progress,
                         minHeight: 6,
+                        // Visible on the gray card.
+                        backgroundColor: scheme.surface,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),

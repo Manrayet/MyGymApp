@@ -13,6 +13,7 @@ ExerciseItem _$ExerciseItemFromJson(Map<String, dynamic> json) => ExerciseItem(
   reps: (json['reps'] as num?)?.toInt() ?? 10,
   weightKg: (json['weightKg'] as num?)?.toDouble() ?? 0.0,
   completed: json['completed'] as bool? ?? false,
+  templateId: json['templateId'] as String?,
 );
 
 Map<String, dynamic> _$ExerciseItemToJson(ExerciseItem instance) =>
@@ -23,4 +24,5 @@ Map<String, dynamic> _$ExerciseItemToJson(ExerciseItem instance) =>
       'reps': instance.reps,
       'weightKg': instance.weightKg,
       'completed': instance.completed,
+      'templateId': instance.templateId,
     };

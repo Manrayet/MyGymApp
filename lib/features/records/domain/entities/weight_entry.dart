@@ -10,6 +10,7 @@ class WeightEntry {
     required this.weightKg,
     required this.date,
     this.photo,
+    this.heightCm,
   });
 
   final String id;
@@ -19,6 +20,10 @@ class WeightEntry {
   /// File name inside the app's `photos` folder (never an absolute path,
   /// which can change between app updates).
   final String? photo;
+
+  /// Height at the time of this record (e.g. data from before the app).
+  /// Null = use the profile height. Only affects this record's BMI.
+  final double? heightCm;
 
   factory WeightEntry.fromJson(Map<String, dynamic> json) =>
       _$WeightEntryFromJson(json);

@@ -5,6 +5,7 @@ import '../../../../core/utils/id_generator.dart';
 import '../../../../shared/storage/presentation/providers/storage_providers.dart';
 import '../../domain/entities/exercise_item.dart';
 import '../../domain/entities/workout_schedule.dart';
+import '../../domain/schedule_sync.dart';
 
 final scheduleActionsProvider =
     Provider<ScheduleActions>((ref) => ScheduleActions(ref));
@@ -30,6 +31,19 @@ class ScheduleActions {
         completed: s.exercises.isNotEmpty && s.exercises.every((e) => e.completed),
       );
 
+  /// Saves [after] and pushes its structural changes (compared with [before])
+  /// to the duplicates that are still open, in a single write.
+  Future<void> _saveStructural(WorkoutSchedule before, WorkoutSchedule after) {
+    final synced = ScheduleSync.propagate(
+      before: before,
+      after: after,
+      all: _ref.read(appDataProvider).requireValue.schedules,
+      today: DateTime.now(),
+      newId: generateId,
+    );
+    return _data.upsertSchedules([after, ...synced]);
+  }
+
   Future<WorkoutSchedule> create({
     required String title,
     required DateTime date,
@@ -54,7 +68,7 @@ class ScheduleActions {
       title: title.trim(),
       scheduledDate: AppDates.dateOnly(date),
     );
-    await _data.upsertSchedule(updated);
+    await _saveStructural(s, updated);
     return updated;
   }
 
@@ -78,34 +92,58 @@ class ScheduleActions {
     final exercises = exists
         ? [for (final e in s.exercises) e.id == item.id ? item : e]
         : [...s.exercises, item];
-    await _data.upsertSchedule(_recomputed(s.copyWith(exercises: exercises)));
+    await _saveStructural(s, _recomputed(s.copyWith(exercises: exercises)));
   }
 
   Future<void> deleteExercise(String scheduleId, String exerciseId) async {
     final s = _byId(scheduleId);
     if (s == null) return;
     final exercises = s.exercises.where((e) => e.id != exerciseId).toList();
-    await _data.upsertSchedule(_recomputed(s.copyWith(exercises: exercises)));
+    await _saveStructural(s, _recomputed(s.copyWith(exercises: exercises)));
   }
 
-  /// Creates a fresh (not completed) copy of [source] on each of [dates].
+  /// [newIndex] is already adjusted (see ReorderableListView.onReorderItem).
+  Future<void> reorderExercise(
+    String scheduleId,
+    int oldIndex,
+    int newIndex,
+  ) async {
+    final s = _byId(scheduleId);
+    if (s == null || oldIndex == newIndex) return;
+    final exercises = [...s.exercises];
+    exercises.insert(newIndex, exercises.removeAt(oldIndex));
+    await _saveStructural(s, s.copyWith(exercises: exercises));
+  }
+
+  Future<void> setNotes(String scheduleId, String notes) async {
+    final s = _byId(scheduleId);
+    if (s == null) return;
+    await _data.upsertSchedule(s.withNotes(notes));
+  }
+
+  /// Creates a fresh (not completed, no notes) copy of [source] on each of
+  /// [dates]. Source and copies share a series, so they stay structurally
+  /// in sync.
   Future<int> scheduleCopies(
     WorkoutSchedule source,
     Iterable<DateTime> dates,
   ) async {
+    final current = _byId(source.id) ?? source;
+    final series = current.seriesId ?? current.id;
     final copies = [
       for (final d in dates)
         WorkoutSchedule(
           id: generateId(),
-          title: source.title,
+          title: current.title,
           scheduledDate: AppDates.dateOnly(d),
+          seriesId: series,
           exercises: [
-            for (final e in source.exercises)
-              e.copyWith(id: generateId(), completed: false),
+            for (final e in current.exercises)
+              e.copyWith(id: generateId(), templateId: e.syncKey, completed: false),
           ],
         ),
     ];
-    await _data.upsertSchedules(copies);
+    await _data.upsertSchedules([current.copyWith(seriesId: series), ...copies]);
     return copies.length;
   }
 }

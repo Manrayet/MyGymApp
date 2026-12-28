@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/widgets/round_icon_button.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../records/domain/entities/weight_entry.dart';
 import '../providers/stats_providers.dart';
+import 'compare_screen.dart';
 import 'photo_thumb.dart';
 
 /// Full screen photos in chronological order: swipe or use the arrows.
@@ -100,7 +102,14 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 44), // balances the back button
+                  TextButton(
+                    onPressed: entries.length < 2
+                        ? null
+                        : () => Navigator.of(context).push(
+                              detailRoute(CompareScreen(initialId: current.id)),
+                            ),
+                    child: const Text('Compare'),
+                  ),
                 ],
               ),
             ),

@@ -34,7 +34,6 @@ class MonthCalendar extends StatefulWidget {
 
 class _MonthCalendarState extends State<MonthCalendar> {
   static const double _cell = 44;
-  static const _weekdayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   late DateTime _month;
 
@@ -107,11 +106,11 @@ class _MonthCalendarState extends State<MonthCalendar> {
         const SizedBox(height: 4),
         Row(
           children: [
-            for (final letter in _weekdayLetters)
+            for (var weekday = 1; weekday <= 7; weekday++)
               Expanded(
                 child: Center(
                   child: Text(
-                    letter,
+                    AppDates.weekdayShort(weekday)[0].toUpperCase(),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

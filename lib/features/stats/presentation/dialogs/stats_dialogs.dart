@@ -17,6 +17,7 @@ typedef WeightResult = ({
   DateTime date,
   PickedPhoto? newPhoto,
   bool removePhoto,
+  double? heightCm,
 });
 
 typedef RecordResult = ({double weightKg, int reps, DateTime date});
@@ -25,6 +26,7 @@ typedef RecordResult = ({double weightKg, int reps, DateTime date});
 Future<WeightResult?> showWeightDialog(
   BuildContext context,
   WeightUnit unit, {
+  required HeightUnit heightUnit,
   WeightEntry? initial,
   File? existingPhoto,
 }) {
@@ -32,6 +34,7 @@ Future<WeightResult?> showWeightDialog(
     context: context,
     builder: (_) => _WeightDialog(
       unit: unit,
+      heightUnit: heightUnit,
       initial: initial,
       existingPhoto: existingPhoto,
     ),
@@ -113,11 +116,13 @@ class _DateField extends StatelessWidget {
 class _WeightDialog extends StatefulWidget {
   const _WeightDialog({
     required this.unit,
+    required this.heightUnit,
     required this.initial,
     required this.existingPhoto,
   });
 
   final WeightUnit unit;
+  final HeightUnit heightUnit;
   final WeightEntry? initial;
   final File? existingPhoto;
 
@@ -139,10 +144,79 @@ class _WeightDialogState extends State<_WeightDialog> {
   String? _photoError;
   bool _error = false;
 
+  // Optional height of this record: one field (cm) or two (ft + in).
+  late final double? _oldCm = widget.initial?.heightCm;
+  late final int? _oldInches = _oldCm == null
+      ? null
+      : UnitConverter.cmToInch(_oldCm!).round();
+  late final String _initialMain = _oldCm == null
+      ? ''
+      : widget.heightUnit == HeightUnit.cm
+          ? formatNumber(_oldCm!)
+          : '${_oldInches! ~/ 12}';
+  late final String _initialInches =
+      _oldInches == null || widget.heightUnit == HeightUnit.cm
+          ? ''
+          : '${_oldInches! % 12}';
+  late final _heightMain = TextEditingController(text: _initialMain);
+  late final _heightInches = TextEditingController(text: _initialInches);
+  bool _heightError = false;
+
   @override
   void dispose() {
     _weight.dispose();
+    _heightMain.dispose();
+    _heightInches.dispose();
     super.dispose();
+  }
+
+  ({bool valid, double? cm}) _readHeight() {
+    final main = _heightMain.text.trim();
+    final inches = _heightInches.text.trim();
+    if (main == _initialMain && inches == _initialInches) {
+      return (valid: true, cm: _oldCm);
+    }
+    if (main.isEmpty && inches.isEmpty) return (valid: true, cm: null);
+
+    double? cm;
+    if (widget.heightUnit == HeightUnit.cm) {
+      cm = _parse(main);
+    } else {
+      final feet = int.tryParse(main);
+      final rest = inches.isEmpty ? 0 : int.tryParse(inches);
+      if (feet != null && rest != null && rest >= 0 && rest < 12) {
+        cm = UnitConverter.inchToCm((feet * 12 + rest).toDouble());
+      }
+    }
+    final valid = cm != null && cm >= 50 && cm <= 272;
+    return (valid: valid, cm: valid ? cm : null);
+  }
+
+  Widget _heightFields() {
+    InputDecoration decoration(String label) => InputDecoration(
+          labelText: label,
+          errorText: _heightError ? 'Check' : null,
+        );
+    Widget field(TextEditingController controller, String label) => TextField(
+          controller: controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: _decimal,
+          onChanged: (_) {
+            if (_heightError) setState(() => _heightError = false);
+          },
+          decoration: decoration(label),
+        );
+
+    if (widget.heightUnit == HeightUnit.cm) {
+      return field(_heightMain, 'Height in cm (optional)');
+    }
+    return Row(
+      children: [
+        Expanded(child: field(_heightMain, 'Height ft')),
+        const SizedBox(width: 12),
+        Expanded(child: field(_heightInches, 'in')),
+      ],
+    );
   }
 
   bool get _hasPhoto =>
@@ -182,8 +256,19 @@ class _WeightDialogState extends State<_WeightDialog> {
       setState(() => _error = true);
       return;
     }
+    final height = _readHeight();
+    if (!height.valid) {
+      setState(() => _heightError = true);
+      return;
+    }
     Navigator.of(context).pop(
-      (weightKg: kg, date: _date, newPhoto: _newPhoto, removePhoto: _removed),
+      (
+        weightKg: kg,
+        date: _date,
+        newPhoto: _newPhoto,
+        removePhoto: _removed,
+        heightCm: height.cm,
+      ),
     );
   }
 
@@ -259,6 +344,10 @@ class _WeightDialogState extends State<_WeightDialog> {
                 ),
             ],
           ),
+          if (widget.initial != null) ...[
+            const SizedBox(height: 12),
+            _heightFields(),
+          ],
           if (_photoError != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),

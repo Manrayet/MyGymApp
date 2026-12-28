@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_strings.dart';
+import '../../../core/theme/app_surfaces.dart';
 import '../../../core/widgets/smooth_switcher.dart';
 import '../../schedule/domain/entities/workout_schedule.dart';
 import '../../schedule/presentation/dialogs/workout_edit_dialog.dart';
@@ -33,12 +35,16 @@ class HomeScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(top: 12, bottom: 24),
+        // Content scrolls under the translucent bar; keep the end reachable.
+        padding: EdgeInsets.only(
+          top: 12,
+          bottom: 24 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           const HomeCalendar(),
           const SizedBox(height: 28),
           SectionHeader(
-            title: 'My schedule',
+            title: context.tr('mySchedule'),
             onAdd: () => _addWorkout(context, ref),
           ),
           // Changing day cross-fades the cards and animates the height
@@ -52,12 +58,12 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 28),
-          const SectionHeader(title: 'Upcoming'),
+          SectionHeader(title: context.tr('upcoming')),
           if (upcoming.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Text(
-                'No upcoming workouts.',
+                context.tr('noUpcoming'),
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
             )
@@ -136,21 +142,21 @@ class _EmptyDay extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
+          color: scheme.cardFill,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: scheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Nothing planned for this day.',
+              context.tr('nothingPlanned'),
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add workout'),
+              label: Text(context.tr('addWorkout')),
             ),
           ],
         ),

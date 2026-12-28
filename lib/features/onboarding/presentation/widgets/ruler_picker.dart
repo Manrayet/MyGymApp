@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import '../../../../core/utils/haptics.dart';
 
 /// Horizontally scrollable ruler. The tick under the fixed center indicator is
 /// the selected value; the ruler snaps to whole values.
@@ -83,7 +84,7 @@ class _RulerPickerState extends State<RulerPicker> {
       final v = _valueFor(n.metrics.pixels);
       if (v != _current) {
         _current = v;
-        HapticFeedback.selectionClick();
+        Haptics.selection();
         widget.onChanged(v);
       }
     } else if (n is ScrollEndNotification && _controller.hasClients) {

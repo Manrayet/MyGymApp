@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/id_generator.dart';
 import '../../../../features/profile/domain/entities/user_profile.dart';
 import '../../../../features/records/domain/entities/personal_record.dart';
 import '../../../../features/records/domain/entities/weight_entry.dart';
 import '../../../../features/schedule/domain/entities/workout_schedule.dart';
 import '../../data/json_storage_repository.dart';
 import '../../domain/app_data.dart';
+import '../../domain/retention.dart';
 import '../../domain/storage_repository.dart';
 
 final storageRepositoryProvider = Provider<StorageRepository>(
@@ -19,7 +21,14 @@ final appDataProvider =
 /// Every mutation updates the in-memory state first, then persists to disk.
 class AppDataNotifier extends AsyncNotifier<AppData> {
   @override
-  Future<AppData> build() => ref.read(storageRepositoryProvider).load();
+  Future<AppData> build() async {
+    final repository = ref.read(storageRepositoryProvider);
+    final data = await repository.load();
+    // Retention runs once per launch.
+    final cleaned = Retention.apply(data, DateTime.now());
+    if (!identical(cleaned, data)) await repository.save(cleaned);
+    return cleaned;
+  }
 
   AppData get _current => state.requireValue;
 
@@ -101,6 +110,63 @@ class AppDataNotifier extends AsyncNotifier<AppData> {
       ),
     );
   }
+
+  // Account
+  /// Deletes the workouts past the retention period. Returns how many.
+  Future<int> cleanNow() async {
+    final cleaned = Retention.apply(_current, DateTime.now());
+    final count = _current.schedules.length - cleaned.schedules.length;
+    if (count > 0) await _commit(cleaned);
+    return count;
+  }
+
+  /// New main height, used by future weights only: entries without their own
+  /// height keep the previous one, so past BMI values do not change.
+  Future<void> setHeight(double cm) {
+    final old = _current.profile.heightCm;
+    if ((old - cm).abs() < 0.05) return Future<void>.value();
+    return _commit(
+      _current.copyWith(
+        profile: _current.profile.copyWith(heightCm: cm),
+        weightEntries: [
+          for (final e in _current.weightEntries)
+            e.heightCm != null
+                ? e
+                : WeightEntry(
+                    id: e.id,
+                    weightKg: e.weightKg,
+                    date: e.date,
+                    photo: e.photo,
+                    heightCm: old,
+                  ),
+        ],
+      ),
+    );
+  }
+
+  /// Logs today's weight (replacing today's entry, if any).
+  Future<void> setCurrentWeight(double kg) {
+    final now = DateTime.now();
+    final today = _current.weightEntries.where(
+      (e) =>
+          e.date.year == now.year &&
+          e.date.month == now.month &&
+          e.date.day == now.day,
+    );
+    final existing = today.isEmpty ? null : today.last;
+    return upsertWeight(
+      WeightEntry(
+        id: existing?.id ?? generateId(),
+        weightKg: kg,
+        date: existing?.date ?? now,
+        photo: existing?.photo,
+        heightCm: existing?.heightCm,
+      ),
+    );
+  }
+
+  /// Replaces everything with an already validated backup.
+  Future<void> replaceAll(AppData data) => _commit(data);
 
   // Backup / restore / reset
   Future<void> importFromJsonString(String raw) async {

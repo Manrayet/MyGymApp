@@ -51,6 +51,17 @@ UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => UserProfile(
           ?.map((e) => (e as num).toInt())
           .toList() ??
       [30, 60, 120],
+  avatar: json['avatar'] as String?,
+  language:
+      $enumDecodeNullable(
+        _$AppLanguageEnumMap,
+        json['language'],
+        unknownValue: AppLanguage.system,
+      ) ??
+      AppLanguage.system,
+  upcomingExtraDays: (json['upcomingExtraDays'] as num?)?.toInt() ?? 0,
+  retentionMonths: (json['retentionMonths'] as num?)?.toInt() ?? 9,
+  hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
@@ -65,6 +76,11 @@ Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
       'onboardingCompleted': instance.onboardingCompleted,
       'timerHeader': _$TimerHeaderStyleEnumMap[instance.timerHeader]!,
       'timerPresets': instance.timerPresets,
+      'avatar': instance.avatar,
+      'language': _$AppLanguageEnumMap[instance.language]!,
+      'upcomingExtraDays': instance.upcomingExtraDays,
+      'retentionMonths': instance.retentionMonths,
+      'hapticsEnabled': instance.hapticsEnabled,
     };
 
 const _$WeightUnitEnumMap = {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lbs'};
@@ -87,4 +103,13 @@ const _$FitnessGoalEnumMap = {
 const _$TimerHeaderStyleEnumMap = {
   TimerHeaderStyle.dots: 'dots',
   TimerHeaderStyle.segmented: 'segmented',
+};
+
+const _$AppLanguageEnumMap = {
+  AppLanguage.system: 'system',
+  AppLanguage.en: 'en',
+  AppLanguage.it: 'it',
+  AppLanguage.es: 'es',
+  AppLanguage.fr: 'fr',
+  AppLanguage.de: 'de',
 };

@@ -1,4 +1,8 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/l10n/app_strings.dart';
 
 /// Floating pill navigation: the selected tab expands and shows its label.
 class AppBottomBar extends StatelessWidget {
@@ -8,10 +12,10 @@ class AppBottomBar extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   static const List<(IconData, String)> _items = [
-    (Icons.home_rounded, 'Home'),
-    (Icons.timer_outlined, 'Timer'),
-    (Icons.bar_chart_rounded, 'Stats'),
-    (Icons.person_outline_rounded, 'Account'),
+    (Icons.home_rounded, 'home'),
+    (Icons.timer_outlined, 'timer'),
+    (Icons.bar_chart_rounded, 'stats'),
+    (Icons.person_outline_rounded, 'account'),
   ];
 
   @override
@@ -20,20 +24,26 @@ class AppBottomBar extends StatelessWidget {
 
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-      child: Container(
-        height: 64,
-        padding: const EdgeInsets.all(6),
+      child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: scheme.primary,
           shape: const StadiumBorder(),
           shadows: [
             BoxShadow(
-              color: const Color(0xFF121212).withValues(alpha: 0.25),
-              blurRadius: 18,
+              color: const Color(0xFF121212).withValues(alpha: 0.12),
+              blurRadius: 20,
               offset: const Offset(0, 6),
             ),
           ],
         ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              height: 64,
+              padding: const EdgeInsets.all(6),
+              // Semi-transparent: what scrolls underneath stays visible.
+              color: scheme.primary.withValues(alpha: 0.78),
         child: LayoutBuilder(
           builder: (context, box) {
             // The selected item counts as two units, the others as one.
@@ -44,7 +54,7 @@ class AppBottomBar extends StatelessWidget {
                 for (var i = 0; i < _items.length; i++)
                   _BarItem(
                     icon: _items[i].$1,
-                    label: _items[i].$2,
+                    label: context.tr(_items[i].$2),
                     selected: i == index,
                     width: i == index ? unit * 2 : unit,
                     onTap: () => onChanged(i),
@@ -52,6 +62,9 @@ class AppBottomBar extends StatelessWidget {
               ],
             );
           },
+        ),
+            ),
+          ),
         ),
       ),
     );

@@ -18,7 +18,7 @@ Future<void> editWeight(
   WidgetRef ref, {
   WeightEntry? initial,
 }) async {
-  final unit = ref.read(userProfileProvider).weightUnit;
+  final profile = ref.read(userProfileProvider);
   final data = ref.read(appDataProvider.notifier);
   final store = ref.read(photoStoreProvider);
   final directory = ref.read(photoDirectoryProvider).value;
@@ -26,7 +26,8 @@ Future<void> editWeight(
 
   final result = await showWeightDialog(
     context,
-    unit,
+    profile.weightUnit,
+    heightUnit: profile.heightUnit,
     initial: initial,
     existingPhoto: oldPhoto == null || directory == null
         ? null
@@ -44,6 +45,7 @@ Future<void> editWeight(
       weightKg: result.weightKg,
       date: result.date,
       photo: photo,
+      heightCm: result.heightCm,
     ),
   );
   if (oldPhoto != null && oldPhoto != photo) await store.delete(oldPhoto);

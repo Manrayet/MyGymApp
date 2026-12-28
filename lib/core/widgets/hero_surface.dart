@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_surfaces.dart';
+
 /// Rounded Material surface wrapped in a [Hero], used on both ends of the
 /// "card -> full screen" transition.
 ///
@@ -14,7 +16,7 @@ class HeroSurface extends StatelessWidget {
     required this.child,
     this.borderRadius = cardRadius,
     this.color,
-    this.bordered = true,
+    this.bordered = false,
   });
 
   static const double cardRadius = 24;
@@ -32,10 +34,12 @@ class HeroSurface extends StatelessWidget {
     return Hero(
       tag: tag,
       flightShuttleBuilder: _shuttle,
+      // Straight path: Material's default arc looks like a bounce.
+      createRectTween: (begin, end) => RectTween(begin: begin, end: end),
       child: _HeroPayload(
         content: child,
         borderRadius: borderRadius,
-        color: color ?? scheme.surface,
+        color: color ?? scheme.cardFill,
         borderColor: bordered ? scheme.outlineVariant : null,
       ),
     );
@@ -109,11 +113,15 @@ class HeroSurface extends StatelessWidget {
               // Page content stays centered, so title and list do not drift.
               Opacity(
                 opacity: pageIn.transform(open),
-                child: _fixed(page.content, pageSize, Alignment.topCenter),
+                child: RepaintBoundary(
+                  child: _fixed(page.content, pageSize, Alignment.topCenter),
+                ),
               ),
               Opacity(
                 opacity: 1 - cardOut.transform(open),
-                child: _fixed(card.content, cardSize, Alignment.topLeft),
+                child: RepaintBoundary(
+                  child: _fixed(card.content, cardSize, Alignment.topLeft),
+                ),
               ),
             ],
           ),

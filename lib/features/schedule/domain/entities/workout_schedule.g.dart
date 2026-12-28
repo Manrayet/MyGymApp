@@ -17,6 +17,8 @@ WorkoutSchedule _$WorkoutScheduleFromJson(Map<String, dynamic> json) =>
               .toList() ??
           [],
       completed: json['completed'] as bool? ?? false,
+      notes: json['notes'] as String?,
+      seriesId: json['seriesId'] as String?,
     );
 
 Map<String, dynamic> _$WorkoutScheduleToJson(WorkoutSchedule instance) =>
@@ -26,4 +28,6 @@ Map<String, dynamic> _$WorkoutScheduleToJson(WorkoutSchedule instance) =>
       'scheduledDate': instance.scheduledDate.toIso8601String(),
       'exercises': instance.exercises.map((e) => e.toJson()).toList(),
       'completed': instance.completed,
+      'notes': instance.notes,
+      'seriesId': instance.seriesId,
     };

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/theme/app_surfaces.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/widgets/month_calendar.dart';
 import '../../../../core/widgets/round_icon_button.dart';
@@ -31,6 +33,8 @@ class _HomeCalendarState extends ConsumerState<HomeCalendar> {
     final marked = ref.watch(scheduledDaysProvider);
     final isToday = AppDates.isSameDay(selected, _anchor);
     final notifier = ref.read(selectedDateProvider.notifier);
+    // Also subscribes to the locale, so month names update immediately.
+    final todayLabel = context.tr('today');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,7 +91,7 @@ class _HomeCalendarState extends ConsumerState<HomeCalendar> {
                     : TextButton(
                         key: const ValueKey('today'),
                         onPressed: () => notifier.setDate(_anchor),
-                        child: const Text('Today'),
+                        child: Text(todayLabel),
                       ),
               ),
               const SizedBox(width: 4),
@@ -111,9 +115,8 @@ class _HomeCalendarState extends ConsumerState<HomeCalendar> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
+                      color: scheme.cardFill,
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: scheme.outlineVariant),
                     ),
                     child: MonthCalendar(
                       firstDate: AppDates.addDays(_anchor, -_range),
@@ -220,13 +223,13 @@ class _WeekStripState extends ConsumerState<_WeekStrip> {
                     duration: const Duration(milliseconds: 260),
                     curve: Curves.easeOutCubic,
                     decoration: ShapeDecoration(
-                      color: isSelected ? scheme.primary : scheme.surface,
+                      color: isSelected ? scheme.primary : scheme.cardFill,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                         side: BorderSide(
                           color: isToday && !isSelected
                               ? scheme.primary
-                              : scheme.outlineVariant,
+                              : Colors.transparent,
                           width: isToday && !isSelected ? 1.5 : 1,
                         ),
                       ),

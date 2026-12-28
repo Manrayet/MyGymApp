@@ -6,12 +6,14 @@ import '../../../shared/share/share_service.dart';
 import '../../profile/presentation/providers/profile_providers.dart';
 import '../domain/entities/workout_schedule.dart';
 import '../domain/workout_exporter.dart';
+import 'dialogs/exercise_dialog.dart';
+import 'dialogs/note_dialog.dart';
 import 'dialogs/schedule_planner_dialog.dart';
 import 'dialogs/share_dialog.dart';
 import 'dialogs/workout_edit_dialog.dart';
 import 'providers/schedule_actions.dart';
 
-enum WorkoutMenuAction { edit, delete, share, schedule }
+enum WorkoutMenuAction { addExercise, editNote, edit, delete, share, schedule }
 
 /// Runs one of the options of the 3-dots menu. Shared by cards and session.
 Future<void> handleWorkoutAction(
@@ -26,6 +28,13 @@ Future<void> handleWorkoutAction(
   final unit = ref.read(userProfileProvider).weightUnit;
 
   switch (action) {
+    case WorkoutMenuAction.addExercise:
+      await showExerciseDialog(context, ref, scheduleId: schedule.id);
+
+    case WorkoutMenuAction.editNote:
+      final text = await showNoteDialog(context, initial: schedule.notes);
+      if (text != null) await actions.setNotes(schedule.id, text);
+
     case WorkoutMenuAction.edit:
       await showWorkoutEditDialog(context, ref, schedule: schedule);
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/app_dates.dart';
 import '../../../../shared/storage/presentation/providers/storage_providers.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/entities/workout_schedule.dart';
 
 class SelectedDateNotifier extends Notifier<DateTime> {
@@ -30,15 +31,22 @@ final schedulesForSelectedDateProvider = Provider<List<WorkoutSchedule>>((ref) {
       .toList();
 });
 
-/// Workouts after the selected day (closest first).
+/// Last day shown in "Upcoming": the Sunday of [day]'s week + [extraDays].
+DateTime upcomingWindowEnd(DateTime day, int extraDays) =>
+    AppDates.addDays(day, DateTime.sunday - day.weekday + extraDays);
+
+/// Workouts after the selected day, inside its week (+ configured days).
 final upcomingSchedulesProvider = Provider<List<WorkoutSchedule>>((ref) {
   final day = ref.watch(selectedDateProvider);
-  final list = ref
-      .watch(schedulesProvider)
-      .where((s) => AppDates.dateOnly(s.scheduledDate).isAfter(day))
-      .toList()
+  final extra =
+      ref.watch(userProfileProvider.select((p) => p.upcomingExtraDays));
+  final end = upcomingWindowEnd(day, extra);
+
+  return ref.watch(schedulesProvider).where((s) {
+    final date = AppDates.dateOnly(s.scheduledDate);
+    return date.isAfter(day) && !date.isAfter(end);
+  }).toList()
     ..sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
-  return list.take(6).toList();
 });
 
 /// Days that have at least one workout (used for calendar markers).

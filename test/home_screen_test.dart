@@ -31,7 +31,7 @@ void main() {
     await tester.tap(find.text('Push Day').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Add exercise'), findsOneWidget);
+    expect(find.byType(ReorderableListView), findsOneWidget);
     expect(find.text('Bench Press'), findsWidgets);
   });
 }

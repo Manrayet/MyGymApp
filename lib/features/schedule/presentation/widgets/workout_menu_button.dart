@@ -53,9 +53,26 @@ class WorkoutMenuButton extends ConsumerWidget {
     return Builder(
       builder: (buttonContext) {
         Future<void> open() async {
+          final hasNotes = schedule.notes != null;
           final action = await showPopoverMenu<WorkoutMenuAction>(
             anchorContext: buttonContext,
-            entries: _entries,
+            entries: [
+              // Session header only.
+              if (circled) ...[
+                const PopoverMenuEntry.item(
+                  value: WorkoutMenuAction.addExercise,
+                  icon: Icons.add_rounded,
+                  label: 'Add exercise',
+                ),
+                PopoverMenuEntry.item(
+                  value: WorkoutMenuAction.editNote,
+                  icon: Icons.sticky_note_2_outlined,
+                  label: hasNotes ? 'Edit note' : 'Add note',
+                ),
+                const PopoverMenuEntry.divider(),
+              ],
+              ..._entries,
+            ],
           );
           if (action == null || !buttonContext.mounted) return;
           await handleWorkoutAction(

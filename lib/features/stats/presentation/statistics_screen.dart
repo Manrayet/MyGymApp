@@ -40,8 +40,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final names = ref.watch(exerciseNamesProvider);
 
     return SafeArea(
+      bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          16,
+          24,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           _SectionTitle(
             title: 'Weight',
