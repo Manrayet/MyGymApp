@@ -12,6 +12,7 @@ import 'dialogs/schedule_planner_dialog.dart';
 import 'dialogs/share_dialog.dart';
 import 'dialogs/workout_edit_dialog.dart';
 import 'providers/schedule_actions.dart';
+import '../../../core/l10n/app_strings.dart';
 
 enum WorkoutMenuAction { addExercise, editNote, edit, delete, share, schedule }
 
@@ -42,7 +43,8 @@ Future<void> handleWorkoutAction(
       final confirmed = await showConfirmDialog(
         context,
         title: 'Delete workout?',
-        message: '"${schedule.title}" will be removed permanently.',
+        message:
+            '"${schedule.title}" ${context.tr('will be removed permanently.')}',
         confirmLabel: 'Delete',
       );
       if (!confirmed) return;
@@ -66,7 +68,9 @@ Future<void> handleWorkoutAction(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            count == 1 ? 'Workout scheduled' : '$count workouts scheduled',
+            count == 1
+                ? context.tr('Workout scheduled')
+                : context.tr('{n} workouts scheduled', count),
           ),
         ),
       );

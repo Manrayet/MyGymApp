@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/haptics.dart';
 import '../../../../core/widgets/popover_menu.dart';
+import '../../../../core/utils/app_dates.dart';
 
 enum _EntryAction { modify, remove }
 
@@ -26,11 +27,6 @@ class HistoryRow extends StatelessWidget {
   final VoidCallback onRemove;
   final Widget? trailing;
 
-  static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   Future<void> _menu(BuildContext context) async {
     Haptics.medium();
     final action = await showPopoverMenu<_EntryAction>(
@@ -46,6 +42,7 @@ class HistoryRow extends StatelessWidget {
           value: _EntryAction.remove,
           icon: Icons.delete_outline_rounded,
           label: 'Remove',
+          destructive: true,
         ),
       ],
     );
@@ -56,6 +53,7 @@ class HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    Localizations.localeOf(context); // rebuild dates on language change
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -88,7 +86,7 @@ class HistoryRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${date.day} ${_months[date.month - 1]} ${date.year}',
+                        '${date.day} ${AppDates.monthShort(date.month)} ${date.year}',
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 13,

@@ -9,6 +9,7 @@ import '../../../records/domain/entities/weight_entry.dart';
 import '../providers/stats_providers.dart';
 import 'compare_screen.dart';
 import 'photo_thumb.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Full screen photos in chronological order: swipe or use the arrows.
 class PhotoViewerScreen extends ConsumerStatefulWidget {
@@ -108,7 +109,7 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
                         : () => Navigator.of(context).push(
                               detailRoute(CompareScreen(initialId: current.id)),
                             ),
-                    child: const Text('Compare'),
+                    child: const Tr('Compare'),
                   ),
                 ],
               ),

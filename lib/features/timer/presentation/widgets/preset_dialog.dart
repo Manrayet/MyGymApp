@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_dialog.dart';
 import 'duration_picker.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Edits one quick preset. Same modal style as the exercise editor.
 /// Returns the new duration in seconds, or null if cancelled.
@@ -31,13 +32,13 @@ class _PresetDialogState extends State<_PresetDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Tr('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
           onPressed:
               _seconds == 0 ? null : () => Navigator.of(context).pop(_seconds),
-          child: const Text('Save'),
+          child: const Tr('Save'),
         ),
       ],
       child: DurationPicker(

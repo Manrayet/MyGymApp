@@ -11,6 +11,11 @@ import 'exercise_detail_screen.dart';
 import 'providers/stats_providers.dart';
 import 'weight_detail_screen.dart';
 import 'widgets/history_chart.dart';
+import '../../../core/l10n/app_strings.dart';
+import '../../../core/l10n/tr.dart';
+import '../../../core/utils/haptics.dart';
+import '../../../core/widgets/popover_menu.dart';
+import '../../../core/widgets/app_dialog.dart';
 
 /// Statistics tab: body weight + exercises.
 class StatisticsScreen extends ConsumerStatefulWidget {
@@ -27,6 +32,55 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final data = ref.read(appDataProvider.notifier);
     final name = await showExerciseNameDialog(context);
     if (name != null) await data.trackExercise(name);
+  }
+
+  Future<void> _exerciseMenu(BuildContext tileContext, String name) async {
+    Haptics.medium();
+    final data = ref.read(appDataProvider.notifier);
+    final rename = await showPopoverMenu<bool>(
+      anchorContext: tileContext,
+      width: 210,
+      entries: const [
+        PopoverMenuEntry.item(
+          value: true,
+          icon: Icons.edit_outlined,
+          label: 'Rename',
+        ),
+        PopoverMenuEntry.item(
+          value: false,
+          icon: Icons.delete_outline_rounded,
+          label: 'Delete',
+          destructive: true,
+        ),
+      ],
+    );
+    if (rename == null || !mounted) return;
+
+    if (rename) {
+      final next = await showExerciseNameDialog(context, initial: name);
+      if (next == null || next == name) return;
+      final taken = ref
+          .read(exerciseNamesProvider)
+          .any((n) => n.toLowerCase() == next.toLowerCase() && n != name);
+      if (!mounted) return;
+      if (taken) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Tr('An exercise with this name already exists'),
+          ),
+        );
+        return;
+      }
+      await data.renameExercise(name, next);
+    } else {
+      final ok = await showConfirmDialog(
+        context,
+        title: 'Delete exercise?',
+        message: 'Its whole history will be deleted.',
+        confirmLabel: 'Delete',
+      );
+      if (ok) await data.deleteExercise(name);
+    }
   }
 
   void _open(BuildContext context, Widget page) =>
@@ -53,7 +107,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
             title: 'Weight',
             actions: [
               IconButton(
-                tooltip: 'Open weight',
+                tooltip: context.tr('Open weight'),
                 onPressed: () => _open(context, const WeightDetailScreen()),
                 icon: const Icon(Icons.arrow_forward_rounded),
               ),
@@ -78,7 +132,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
             title: 'Exercises',
             actions: [
               IconButton(
-                tooltip: 'Add exercise',
+                tooltip: context.tr('Add exercise'),
                 onPressed: () => _addExercise(context, ref),
                 icon: const Icon(Icons.add_rounded),
               ),
@@ -94,7 +148,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     child: const Padding(
                       padding: EdgeInsets.all(24),
                       child: Center(
-                        child: Text(
+                        child: Tr(
                           'Add an exercise',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
@@ -110,17 +164,23 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             endIndent: 20,
                             color: scheme.outline.withValues(alpha: 0.35),
                           ),
-                        ListTile(
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 20),
-                          title: Text(
-                            names[i],
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          trailing: const Icon(Icons.arrow_forward_rounded),
-                          onTap: () => _open(
-                            context,
-                            ExerciseDetailScreen(exerciseName: names[i]),
+                        // Long press: rename or delete.
+                        Builder(
+                          builder: (tileContext) => ListTile(
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            title: Text(
+                              names[i],
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            trailing: const Icon(Icons.arrow_forward_rounded),
+                            onTap: () => _open(
+                              context,
+                              ExerciseDetailScreen(exerciseName: names[i]),
+                            ),
+                            onLongPress: () =>
+                                _exerciseMenu(tileContext, names[i]),
                           ),
                         ),
                       ],
@@ -147,7 +207,7 @@ class _SectionTitle extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              title,
+              context.tr(title),
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
             ),
           ),

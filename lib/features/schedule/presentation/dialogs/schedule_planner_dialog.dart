@@ -4,6 +4,8 @@ import '../../../../core/utils/app_dates.dart';
 import '../../../../core/widgets/app_dialog.dart';
 import '../../../../core/widgets/month_calendar.dart';
 import '../../domain/entities/workout_schedule.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Interactive calendar to replicate [source] on future days (max 3 months).
 /// By default every same-weekday date is selected; tap days to add/remove.
@@ -59,8 +61,11 @@ class _PlannerDialogState extends State<_PlannerDialog> {
     final weekday = AppDates.weekdayName(_sourceDay.weekday);
 
     return AppDialogSurface(
-      title: 'Schedule "${widget.source.title}"',
-      subtitle: 'Pick days up to ${AppDates.dayMonth(_last)} ${_last.year}',
+      title: '${context.tr('Schedule')} "${widget.source.title}"',
+      subtitle: context.tr(
+        'Pick days up to {n}',
+        '${AppDates.dayMonth(_last)} ${_last.year}',
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -79,13 +84,13 @@ class _PlannerDialogState extends State<_PlannerDialog> {
             children: [
               TextButton(
                 onPressed: () => setState(() => _selected = _sameWeekday()),
-                child: Text('Every $weekday'),
+                child: Text(context.tr('Every {n}', weekday)),
               ),
               TextButton(
                 onPressed: _selected.isEmpty
                     ? null
                     : () => setState(() => _selected = {}),
-                child: const Text('Clear'),
+                child: const Tr('Clear'),
               ),
             ],
           ),
@@ -94,8 +99,8 @@ class _PlannerDialogState extends State<_PlannerDialog> {
             alignment: Alignment.centerLeft,
             child: Text(
               count == 0
-                  ? 'No days selected'
-                  : '$count ${count == 1 ? 'copy' : 'copies'} will be created',
+                  ? context.tr('No days selected')
+                  : context.tr('Copies to create: {n}', count),
               style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
             ),
           ),
@@ -104,14 +109,18 @@ class _PlannerDialogState extends State<_PlannerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Tr('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
           onPressed: count == 0
               ? null
               : () => Navigator.of(context).pop(_selected.toList()..sort()),
-          child: Text(count == 0 ? 'Schedule' : 'Schedule ($count)'),
+          child: Text(
+            count == 0
+                ? context.tr('Schedule')
+                : '${context.tr('Schedule')} ($count)',
+          ),
         ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 /// Common layout of an onboarding step: centered title (+ subtitle) and body.
 class StepLayout extends StatelessWidget {
@@ -22,14 +23,14 @@ class StepLayout extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            title,
+            context.tr(title),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 8),
             Text(
-              subtitle!,
+              context.tr(subtitle!),
               textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
             ),

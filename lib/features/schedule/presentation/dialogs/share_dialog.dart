@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_dialog.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 enum ShareFormat { text, json }
 
@@ -65,9 +67,9 @@ class _FormatTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Tr(title, style: const TextStyle(fontWeight: FontWeight.w600)),
                     Text(
-                      subtitle,
+                      context.tr(subtitle),
                       style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
                     ),
                   ],

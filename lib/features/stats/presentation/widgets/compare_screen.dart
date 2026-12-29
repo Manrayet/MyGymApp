@@ -15,6 +15,8 @@ import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../records/domain/entities/weight_entry.dart';
 import '../providers/stats_providers.dart';
 import 'photo_thumb.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Two photos side by side with date and weight; shares them as one PNG.
 class CompareScreen extends ConsumerStatefulWidget {
@@ -76,7 +78,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       await ShareService.shareImage(out.path, origin: origin);
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not create the collage')),
+        const SnackBar(content: Tr('Could not create the collage')),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -109,7 +111,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                   ),
                   const SizedBox(width: 14),
                   const Expanded(
-                    child: Text(
+                    child: Tr(
                       'Compare',
                       style:
                           TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
@@ -130,7 +132,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                               );
                             },
                       icon: const Icon(Icons.ios_share_rounded, size: 18),
-                      label: const Text('Share'),
+                      label: const Tr('Share'),
                     ),
                   ),
                 ],
@@ -166,7 +168,8 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                 expand: true,
                 values: const [0, 1],
                 selected: _side,
-                labelOf: (s) => s == 0 ? 'Change left' : 'Change right',
+                labelOf: (s) =>
+                    context.tr(s == 0 ? 'Change left' : 'Change right'),
                 onChanged: (s) => setState(() => _side = s),
               ),
             ),

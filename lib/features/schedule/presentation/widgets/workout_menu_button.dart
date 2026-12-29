@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/popover_menu.dart';
 import '../../domain/entities/workout_schedule.dart';
 import '../workout_actions.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 /// 3-dots button: opens an anchored popover with Edit, Duplicate / Schedule,
 /// Share and Delete (see [showPopoverMenu] for the transition).
@@ -42,6 +43,7 @@ class WorkoutMenuButton extends ConsumerWidget {
       value: WorkoutMenuAction.delete,
       icon: Icons.delete_outline_rounded,
       label: 'Delete',
+      destructive: true,
     ),
   ];
 
@@ -86,7 +88,7 @@ class WorkoutMenuButton extends ConsumerWidget {
 
         if (circled) {
           return Tooltip(
-            message: 'Options',
+            message: buttonContext.tr('Options'),
             child: Material(
               color: scheme.surface,
               shape: CircleBorder(side: BorderSide(color: scheme.outlineVariant)),
@@ -104,7 +106,7 @@ class WorkoutMenuButton extends ConsumerWidget {
         }
 
         return IconButton(
-          tooltip: 'Options',
+          tooltip: buttonContext.tr('Options'),
           onPressed: open,
           icon: const Icon(Icons.more_horiz_rounded),
         );

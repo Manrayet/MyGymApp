@@ -62,6 +62,21 @@ UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => UserProfile(
   upcomingExtraDays: (json['upcomingExtraDays'] as num?)?.toInt() ?? 0,
   retentionMonths: (json['retentionMonths'] as num?)?.toInt() ?? 9,
   hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
+  vibrationPattern:
+      $enumDecodeNullable(
+        _$VibrationPatternEnumMap,
+        json['vibrationPattern'],
+        unknownValue: VibrationPattern.two,
+      ) ??
+      VibrationPattern.two,
+  vibrationIntensity:
+      $enumDecodeNullable(
+        _$VibrationIntensityEnumMap,
+        json['vibrationIntensity'],
+        unknownValue: VibrationIntensity.high,
+      ) ??
+      VibrationIntensity.high,
+  vibrationDurationMs: (json['vibrationDurationMs'] as num?)?.toInt() ?? 500,
 );
 
 Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
@@ -81,6 +96,10 @@ Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
       'upcomingExtraDays': instance.upcomingExtraDays,
       'retentionMonths': instance.retentionMonths,
       'hapticsEnabled': instance.hapticsEnabled,
+      'vibrationPattern': _$VibrationPatternEnumMap[instance.vibrationPattern]!,
+      'vibrationIntensity':
+          _$VibrationIntensityEnumMap[instance.vibrationIntensity]!,
+      'vibrationDurationMs': instance.vibrationDurationMs,
     };
 
 const _$WeightUnitEnumMap = {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lbs'};
@@ -112,4 +131,17 @@ const _$AppLanguageEnumMap = {
   AppLanguage.es: 'es',
   AppLanguage.fr: 'fr',
   AppLanguage.de: 'de',
+};
+
+const _$VibrationPatternEnumMap = {
+  VibrationPattern.one: 'one',
+  VibrationPattern.two: 'two',
+  VibrationPattern.three: 'three',
+  VibrationPattern.pulse: 'pulse',
+};
+
+const _$VibrationIntensityEnumMap = {
+  VibrationIntensity.low: 'low',
+  VibrationIntensity.medium: 'medium',
+  VibrationIntensity.high: 'high',
 };

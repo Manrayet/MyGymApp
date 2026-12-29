@@ -21,6 +21,11 @@ enum TimerHeaderStyle { dots, segmented }
 /// [system] follows the device (English when unsupported).
 enum AppLanguage { system, en, it, es, fr, de }
 
+/// End-of-timer vibration.
+enum VibrationPattern { one, two, three, pulse }
+
+enum VibrationIntensity { low, medium, high }
+
 enum FitnessGoal { buildMuscle, loseFat, getStronger, stayFit }
 
 /// User profile. Weight and height are ALWAYS stored in kg / cm.
@@ -43,6 +48,9 @@ class UserProfile {
     this.upcomingExtraDays = 0,
     this.retentionMonths = 9,
     this.hapticsEnabled = true,
+    this.vibrationPattern = VibrationPattern.two,
+    this.vibrationIntensity = VibrationIntensity.high,
+    this.vibrationDurationMs = 500,
   });
 
   @JsonKey(defaultValue: '')
@@ -112,6 +120,22 @@ class UserProfile {
   UserProfile withAvatar(String? file) =>
       UserProfile.fromJson({...toJson(), 'avatar': file});
 
+  @JsonKey(
+    defaultValue: VibrationPattern.two,
+    unknownEnumValue: VibrationPattern.two,
+  )
+  final VibrationPattern vibrationPattern;
+
+  @JsonKey(
+    defaultValue: VibrationIntensity.high,
+    unknownEnumValue: VibrationIntensity.high,
+  )
+  final VibrationIntensity vibrationIntensity;
+
+  /// Length of each pulse.
+  @JsonKey(defaultValue: 500)
+  final int vibrationDurationMs;
+
   UserProfile copyWith({
     String? name,
     double? weightKg,
@@ -127,6 +151,9 @@ class UserProfile {
     int? upcomingExtraDays,
     int? retentionMonths,
     bool? hapticsEnabled,
+    VibrationPattern? vibrationPattern,
+    VibrationIntensity? vibrationIntensity,
+    int? vibrationDurationMs,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -144,6 +171,9 @@ class UserProfile {
       upcomingExtraDays: upcomingExtraDays ?? this.upcomingExtraDays,
       retentionMonths: retentionMonths ?? this.retentionMonths,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+      vibrationPattern: vibrationPattern ?? this.vibrationPattern,
+      vibrationIntensity: vibrationIntensity ?? this.vibrationIntensity,
+      vibrationDurationMs: vibrationDurationMs ?? this.vibrationDurationMs,
     );
   }
 

@@ -5,6 +5,7 @@ import '../../../core/utils/format_utils.dart';
 import '../../../core/utils/unit_converter.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../profile/domain/entities/user_profile.dart';
+import '../../../core/theme/app_surfaces.dart';
 
 List<Widget> _buttons(BuildContext context, VoidCallback onOk, String okKey) => [
       TextButton(
@@ -28,7 +29,21 @@ Future<bool> confirmAction(
     context: context,
     builder: (c) => AppDialogSurface(
       title: title,
-      actions: _buttons(c, () => Navigator.of(c).pop(true), 'confirm'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(c).pop(),
+          child: Text(c.tr('cancel')),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(96, 44),
+            backgroundColor: Theme.of(c).colorScheme.danger,
+            foregroundColor: Theme.of(c).colorScheme.surface,
+          ),
+          onPressed: () => Navigator.of(c).pop(true),
+          child: Text(c.tr('confirm')),
+        ),
+      ],
       child: Text(message),
     ),
   );

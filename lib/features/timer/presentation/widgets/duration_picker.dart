@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'wheel_picker.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Scrollable "Minutes : Seconds" picker.
 class DurationPicker extends StatelessWidget {
@@ -25,7 +26,7 @@ class DurationPicker extends StatelessWidget {
     Widget label(String text) => SizedBox(
           width: large ? 116 : 96,
           child: Center(
-            child: Text(text, style: TextStyle(color: scheme.onSurfaceVariant)),
+            child: Tr(text, style: TextStyle(color: scheme.onSurfaceVariant)),
           ),
         );
 

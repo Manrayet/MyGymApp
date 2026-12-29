@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/l10n/tr.dart';
 
 /// Temporary content for tabs that are built in later tasks.
 class PlaceholderTab extends StatelessWidget {
@@ -20,7 +21,7 @@ class PlaceholderTab extends StatelessWidget {
             const SizedBox(height: 12),
             Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text('Coming soon', style: TextStyle(color: scheme.onSurfaceVariant)),
+            Tr('Coming soon', style: TextStyle(color: scheme.onSurfaceVariant)),
           ],
         ),
       ),

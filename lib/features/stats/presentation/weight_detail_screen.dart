@@ -14,6 +14,8 @@ import 'widgets/history_chart.dart';
 import 'widgets/history_row.dart';
 import 'widgets/photo_thumb.dart';
 import 'widgets/photo_viewer.dart';
+import '../../../core/l10n/app_strings.dart';
+import '../../../core/l10n/tr.dart';
 
 /// Chart pinned on top (so the tooltip stays visible) + body weight History.
 class WeightDetailScreen extends ConsumerStatefulWidget {
@@ -39,7 +41,7 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
         child: Column(
           children: [
             DetailHeader(
-              title: 'Weight',
+              title: context.tr('Weight'),
               addTooltip: 'Add weight',
               onAdd: () => editWeight(context, ref),
             ),
@@ -65,7 +67,7 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
               padding: EdgeInsets.symmetric(horizontal: 24),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: Tr(
                   'History',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
@@ -140,7 +142,7 @@ class _Trailing extends StatelessWidget {
               ? null
               : Semantics(
                   button: true,
-                  label: 'Open photo',
+                  label: context.tr('Open photo'),
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).push(
                       fadeRoute(PhotoViewerScreen(initialId: entry.id)),

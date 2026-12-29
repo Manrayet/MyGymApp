@@ -13,6 +13,8 @@ import 'duration_picker.dart';
 import 'preset_dialog.dart';
 import 'time_format.dart';
 import 'timer_button.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Idle: Minutes : Seconds picker + quick presets. Running: progress ring.
 class CountdownView extends ConsumerWidget {
@@ -112,8 +114,8 @@ class _RingLabel extends StatelessWidget {
           ),
         ),
         if (state.status == TimerStatus.finished)
-          Text("Time's up", style: muted),
-        if (state.status == TimerStatus.paused) Text('Paused', style: muted),
+          Tr("Time's up", style: muted),
+        if (state.status == TimerStatus.paused) Tr('Paused', style: muted),
       ],
     );
   }
@@ -160,7 +162,7 @@ class _Presets extends ConsumerWidget {
             child: Semantics(
               button: true,
               selected: selected == presets[i],
-              onLongPressHint: 'Edit preset',
+              onLongPressHint: context.tr('Edit preset'),
               child: GestureDetector(
                 onTap: () => ref
                     .read(countdownProvider.notifier)

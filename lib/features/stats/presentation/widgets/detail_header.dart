@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/round_icon_button.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 /// Back button, title and '+' of the detail screens.
 class DetailHeader extends StatelessWidget {
@@ -37,7 +38,7 @@ class DetailHeader extends StatelessWidget {
           ),
           RoundIconButton(
             icon: Icons.add_rounded,
-            tooltip: addTooltip,
+            tooltip: context.tr(addTooltip),
             onPressed: onAdd,
           ),
         ],

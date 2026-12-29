@@ -14,6 +14,8 @@ import '../providers/schedule_actions.dart';
 import '../providers/schedule_providers.dart';
 import '../widgets/workout_menu_button.dart';
 import '../workout_navigation.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Full-screen workout: checklist of exercises, quick edit, 3-dots menu.
 class WorkoutSessionScreen extends ConsumerWidget {
@@ -98,7 +100,7 @@ class WorkoutSessionScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      '${schedule.completedExercises}/${exercises.length} done',
+                      '${schedule.completedExercises}/${exercises.length} ${context.tr('done')}',
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -178,7 +180,7 @@ class _Footer extends StatelessWidget {
         if (empty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 40),
-            child: Text(
+            child: Tr(
               'No exercises yet. Add one from the ••• menu.',
               textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant),
@@ -195,7 +197,7 @@ class _Footer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Notes', style: TextStyle(fontWeight: FontWeight.w700)),
+                const Tr('Notes', style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 Text(text),
               ],
@@ -292,7 +294,7 @@ class _CheckCircle extends StatelessWidget {
 
     return Semantics(
       checked: done,
-      label: 'Completed',
+      label: context.tr('Completed'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

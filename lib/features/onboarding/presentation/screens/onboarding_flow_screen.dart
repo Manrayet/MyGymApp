@@ -7,6 +7,7 @@ import '../providers/onboarding_provider.dart';
 import '../steps/goal_step.dart';
 import '../steps/height_step.dart';
 import '../steps/weight_step.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Hosts the 3 onboarding steps (weight, height, goal) with a shared progress
 /// bar and Back / Next buttons.
@@ -69,7 +70,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save your data. Please try again.')),
+        const SnackBar(content: Tr('Could not save your data. Please try again.')),
       );
     }
   }
@@ -160,7 +161,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                             : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(isLast ? 'Start Now' : 'Next'),
+                                  Tr(isLast ? 'Start Now' : 'Next'),
                                   const SizedBox(width: 8),
                                   const Icon(Icons.arrow_forward_rounded, size: 18),
                                 ],

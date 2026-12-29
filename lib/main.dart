@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'core/services/timer_notifications.dart';
 import 'features/onboarding/presentation/screens/splash_screen.dart';
+import 'features/timer/presentation/timer_platform_sync.dart';
 import 'shared/storage/presentation/providers/storage_providers.dart';
 
 Future<void> main() async {
@@ -12,11 +14,18 @@ Future<void> main() async {
   final container = ProviderContainer();
   await container.read(appDataProvider.future);
 
+  try {
+    await TimerNotifications.init();
+  } catch (error) {
+    debugPrint('Notifications unavailable: $error');
+  }
+
   runApp(
     UncontrolledProviderScope(
       container: container,
-      // The loading screen then routes to onboarding or Home.
-      child: const MyGymApp(home: SplashScreen()),
+      child: const TimerPlatformSync(
+        child: MyGymApp(home: SplashScreen()),
+      ),
     ),
   );
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.title, this.onAdd});
@@ -22,7 +23,7 @@ class SectionHeader extends StatelessWidget {
             ),
             if (onAdd != null)
               IconButton(
-                tooltip: 'Add workout',
+                tooltip: context.tr('Add workout'),
                 onPressed: onAdd,
                 icon: const Icon(Icons.add_rounded),
               ),

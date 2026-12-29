@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_surfaces.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/format_utils.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 typedef ChartPoint = ({String id, DateTime date, double value});
 
@@ -67,7 +68,7 @@ class HistoryChart extends StatelessWidget {
         child: points.isEmpty
             ? Center(
                 child: Text(
-                  emptyText,
+                  context.tr(emptyText),
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
               )
@@ -116,6 +117,9 @@ class _ChartPainter extends CustomPainter {
   final Color muted;
   final Color bubble;
   final Color bubbleText;
+
+  /// Month labels depend on it.
+  final String language = AppDates.language;
 
   static const double _left = 46;
   static const double _right = 18;
@@ -229,6 +233,7 @@ class _ChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ChartPainter old) =>
       !listEquals(old.points, points) ||
+      old.language != language ||
       old.selected != selected ||
       old.tooltip != tooltip ||
       old.ink != ink ||

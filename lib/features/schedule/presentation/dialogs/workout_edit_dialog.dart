@@ -5,6 +5,8 @@ import '../../../../core/utils/app_dates.dart';
 import '../../../../core/widgets/app_dialog.dart';
 import '../../domain/entities/workout_schedule.dart';
 import '../providers/schedule_actions.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Creates ([schedule] == null) or edits a workout (title + date).
 /// Returns the created/updated workout, or null if cancelled.
@@ -98,9 +100,9 @@ class _WorkoutEditDialogState extends State<_WorkoutEditDialog> {
               if (_titleError) setState(() => _titleError = false);
             },
             decoration: InputDecoration(
-              labelText: 'Title',
-              hintText: 'e.g. Push Day',
-              errorText: _titleError ? 'Enter a title' : null,
+              labelText: context.tr('Title'),
+              hintText: context.tr('e.g. Push Day'),
+              errorText: _titleError ? context.tr('Enter a title') : null,
             ),
           ),
           const SizedBox(height: 12),
@@ -117,12 +119,12 @@ class _WorkoutEditDialogState extends State<_WorkoutEditDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Tr('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
           onPressed: _save,
-          child: Text(widget.isNew ? 'Create' : 'Save'),
+          child: Tr(widget.isNew ? 'Create' : 'Save'),
         ),
       ],
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_dialog.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Returns the new text ('' removes the note), or null if cancelled.
 Future<String?> showNoteDialog(BuildContext context, {String? initial}) {
@@ -36,12 +38,12 @@ class _NoteDialogState extends State<_NoteDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Tr('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
           onPressed: () => Navigator.of(context).pop(_text.text),
-          child: const Text('Save'),
+          child: const Tr('Save'),
         ),
       ],
       child: TextField(
@@ -50,7 +52,7 @@ class _NoteDialogState extends State<_NoteDialog> {
         minLines: 3,
         maxLines: 6,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(hintText: 'Write a note'),
+        decoration: InputDecoration(hintText: context.tr('Write a note')),
       ),
     );
   }

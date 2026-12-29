@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 /// "Slide to start" pill. Drag the thumb to the end to trigger [onCompleted].
 class SlideToAction extends StatefulWidget {
@@ -67,7 +68,7 @@ class _SlideToActionState extends State<SlideToAction> {
                     child: Padding(
                       padding: const EdgeInsets.only(left: _thumb),
                       child: Text(
-                        widget.label,
+                        context.tr(widget.label),
                         style: TextStyle(
                           color: scheme.onPrimary,
                           fontWeight: FontWeight.w600,

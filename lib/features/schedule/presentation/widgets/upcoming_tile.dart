@@ -15,6 +15,7 @@ class UpcomingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    Localizations.localeOf(context); // rebuild the date on language change
     final names = schedule.exercises.take(3).map((e) => e.name).join(' · ');
 
     return HeroSurface(

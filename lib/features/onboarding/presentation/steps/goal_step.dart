@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../providers/onboarding_provider.dart';
 import '../widgets/step_layout.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 extension FitnessGoalX on FitnessGoal {
   String get label => switch (this) {
@@ -67,8 +69,8 @@ class _GoalStepState extends ConsumerState<GoalStep> {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
             maxLength: 30,
-            decoration: const InputDecoration(
-              hintText: 'Enter your name',
+            decoration: InputDecoration(
+              hintText: context.tr('Enter your name'),
               counterText: '',
             ),
           ),
@@ -128,7 +130,7 @@ class _GoalTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    Tr(
                       goal.label,
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
@@ -136,7 +138,7 @@ class _GoalTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    Tr(
                       goal.description,
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,

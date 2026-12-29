@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
+import '../theme/app_surfaces.dart';
 
 /// Graphite shadow color (never pure black).
 const Color _shadow = Color(0xFF121212);
@@ -11,18 +13,23 @@ class PopoverMenuEntry<T> {
     required T this.value,
     required IconData this.icon,
     required String this.label,
+    this.destructive = false,
   }) : isDivider = false;
 
   const PopoverMenuEntry.divider()
       : value = null,
         icon = null,
         label = null,
+        destructive = false,
         isDivider = true;
 
   final T? value;
   final IconData? icon;
   final String? label;
   final bool isDivider;
+
+  /// Drawn in red (delete / remove).
+  final bool destructive;
 }
 
 /// Opens a menu anchored to the widget owning [anchorContext].
@@ -62,7 +69,7 @@ Future<T?> showPopoverMenu<T>({
   return showGeneralDialog<T>(
     context: anchorContext,
     barrierDismissible: true,
-    barrierLabel: 'Close menu',
+    barrierLabel: anchorContext.tr('Close menu'),
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 260),
     // The page animates itself, so no extra route transition.
@@ -205,12 +212,20 @@ class _PopoverPageState<T> extends State<_PopoverPage<T>> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(entry.icon, size: 20, color: scheme.onSurface),
+            Icon(
+              entry.icon,
+              size: 20,
+              color: entry.destructive ? scheme.danger : scheme.onSurface,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                entry.label!,
-                style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
+                context.tr(entry.label!),
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                  color: entry.destructive ? scheme.danger : null,
+                ),
               ),
             ),
           ],

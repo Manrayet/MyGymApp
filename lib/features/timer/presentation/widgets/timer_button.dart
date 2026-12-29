@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 /// Large round text button. [primary] is ink (Start / Pause / Resume), the
 /// other one is dark gray (Quit / Reset / Lap). No colors, by design.
@@ -43,7 +44,7 @@ class TimerButton extends StatelessWidget {
               dimension: size,
               child: Center(
                 child: Text(
-                  label,
+                  context.tr(label),
                   style: TextStyle(
                     color: foreground,
                     fontSize: 16,

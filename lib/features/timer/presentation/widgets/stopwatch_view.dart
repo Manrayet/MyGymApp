@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/timer_providers.dart';
 import 'time_format.dart';
 import 'timer_button.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 /// Essential stopwatch: big time, Start / Pause / Reset.
 class StopwatchView extends ConsumerWidget {
@@ -57,6 +58,28 @@ class StopwatchView extends ConsumerWidget {
                   ],
               },
             ),
+            // Laps only come from the notification button.
+            if (state.laps.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              for (var i = state.laps.length - 1; i >= 0; i--)
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 48, vertical: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('${context.tr('Lap')} ${i + 1}'),
+                      Text(
+                        formatStopwatch(state.laps[i]),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
       ),

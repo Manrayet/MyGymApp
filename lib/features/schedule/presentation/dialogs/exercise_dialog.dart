@@ -10,6 +10,9 @@ import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/entities/exercise_item.dart';
 import '../providers/schedule_actions.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/theme/app_surfaces.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Quick edit (or creation) of an exercise: name, sets, reps and load.
 Future<void> showExerciseDialog(
@@ -130,8 +133,8 @@ class _ExerciseDialogState extends State<_ExerciseDialog> {
               if (_nameError) setState(() => _nameError = false);
             },
             decoration: InputDecoration(
-              labelText: 'Name',
-              errorText: _nameError ? 'Enter a name' : null,
+              labelText: context.tr('Name'),
+              errorText: _nameError ? context.tr('Enter a name') : null,
             ),
           ),
           const SizedBox(height: 12),
@@ -142,7 +145,7 @@ class _ExerciseDialogState extends State<_ExerciseDialog> {
                   controller: _sets,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(labelText: 'Sets'),
+                  decoration: InputDecoration(labelText: context.tr('Sets')),
                 ),
               ),
               const SizedBox(width: 12),
@@ -151,7 +154,7 @@ class _ExerciseDialogState extends State<_ExerciseDialog> {
                   controller: _reps,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(labelText: 'Reps'),
+                  decoration: InputDecoration(labelText: context.tr('Reps')),
                 ),
               ),
               const SizedBox(width: 12),
@@ -175,21 +178,24 @@ class _ExerciseDialogState extends State<_ExerciseDialog> {
       actions: [
         if (widget.onDelete != null)
           TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.danger,
+            ),
             onPressed: () {
               widget.onDelete!();
               Navigator.of(context).pop();
             },
             icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            label: const Text('Delete'),
+            label: const Tr('Delete'),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Tr('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
           onPressed: _save,
-          child: const Text('Save'),
+          child: const Tr('Save'),
         ),
       ],
     );

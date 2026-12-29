@@ -58,6 +58,7 @@ class AccountRow extends StatelessWidget {
     this.hint,
     this.value,
     this.icon = Icons.chevron_right_rounded,
+    this.danger = false,
   });
 
   final String label;
@@ -65,21 +66,26 @@ class AccountRow extends StatelessWidget {
   final String? value;
   final IconData icon;
   final VoidCallback? onTap;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurfaceVariant;
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      title: Text(label),
+      title: Text(
+        label,
+        style: danger ? TextStyle(color: scheme.danger) : null,
+      ),
       subtitle: hint == null ? null : Text(hint!, style: TextStyle(color: muted)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (value != null) Text(value!, style: TextStyle(color: muted)),
           const SizedBox(width: 8),
-          Icon(icon, color: muted),
+          Icon(icon, color: danger ? scheme.danger : muted),
         ],
       ),
       onTap: onTap,

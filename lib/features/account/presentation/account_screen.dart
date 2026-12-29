@@ -22,6 +22,7 @@ import '../../stats/presentation/widgets/photo_thumb.dart';
 import 'account_actions.dart';
 import 'account_dialogs.dart';
 import 'account_widgets.dart';
+import '../../../core/services/vibration_service.dart';
 
 const Map<AppLanguage, String> _languageNames = {
   AppLanguage.en: 'English',
@@ -193,6 +194,60 @@ class AccountScreen extends ConsumerWidget {
           ),
 
           AccountSection(
+            title: context.tr('Vibration'),
+            children: [
+              AccountControl(
+                label: context.tr('Pattern'),
+                child: PillToggle<VibrationPattern>(
+                  expand: true,
+                  values: VibrationPattern.values,
+                  selected: profile.vibrationPattern,
+                  labelOf: (v) => switch (v) {
+                    VibrationPattern.one => '1',
+                    VibrationPattern.two => '2',
+                    VibrationPattern.three => '3',
+                    VibrationPattern.pulse => context.tr('Double'),
+                  },
+                  onChanged: (v) =>
+                      update((p) => p.copyWith(vibrationPattern: v)),
+                ),
+              ),
+              AccountControl(
+                label: context.tr('Intensity'),
+                child: PillToggle<VibrationIntensity>(
+                  expand: true,
+                  values: VibrationIntensity.values,
+                  selected: profile.vibrationIntensity,
+                  labelOf: (v) => context.tr(switch (v) {
+                    VibrationIntensity.low => 'Low',
+                    VibrationIntensity.medium => 'Medium',
+                    VibrationIntensity.high => 'High',
+                  }),
+                  onChanged: (v) =>
+                      update((p) => p.copyWith(vibrationIntensity: v)),
+                ),
+              ),
+              AccountControl(
+                label: context.tr('Pulse length'),
+                child: PillToggle<int>(
+                  expand: true,
+                  values: const [200, 500, 1000],
+                  selected: profile.vibrationDurationMs,
+                  labelOf: (ms) => '$ms ms',
+                  onChanged: (ms) =>
+                      update((p) => p.copyWith(vibrationDurationMs: ms)),
+                ),
+              ),
+              AccountRow(
+                label: context.tr('Test vibration'),
+                hint: context.tr('Intensity applies while the app is open'),
+                icon: Icons.vibration_rounded,
+                onTap: () => vibrateForProfile(profile),
+              ),
+            ],
+          ),
+
+          AccountSection(
             title: context.tr('workouts'),
             children: [
               AccountControl(
@@ -226,6 +281,7 @@ class AccountScreen extends ConsumerWidget {
               AccountRow(
                 label: context.tr('cleanNow'),
                 icon: Icons.cleaning_services_outlined,
+                danger: true,
                 onTap: () => cleanNow(context, ref),
               ),
             ],
@@ -295,6 +351,9 @@ class AccountScreen extends ConsumerWidget {
           if (kDebugMode) ...[
             const SizedBox(height: 24),
             TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.danger,
+              ),
               onPressed: () async {
                 await data.resetToSeed();
                 ref.invalidate(onboardingDraftProvider);
@@ -335,6 +394,7 @@ class _Avatar extends ConsumerWidget {
           value: false,
           icon: Icons.delete_outline_rounded,
           label: context.tr('removePhoto'),
+          destructive: true,
         ),
       ],
     );

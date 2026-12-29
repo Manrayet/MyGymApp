@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/pill_toggle.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../providers/timer_providers.dart';
+import '../../../../core/l10n/app_strings.dart';
 
 String timerModeLabel(TimerMode mode) => switch (mode) {
       TimerMode.timer => 'Timer',
@@ -32,7 +33,7 @@ class TimerHeader extends StatelessWidget {
           expand: true,
           values: TimerMode.values,
           selected: selected,
-          labelOf: timerModeLabel,
+          labelOf: (m) => context.tr(timerModeLabel(m)),
           onChanged: onSelected,
         ),
       );

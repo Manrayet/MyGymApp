@@ -5,6 +5,7 @@ import '../../../../core/widgets/dumbbell_logo.dart';
 import '../../../../core/widgets/glow_background.dart';
 import '../widgets/slide_to_action.dart';
 import 'onboarding_flow_screen.dart';
+import '../../../../core/l10n/tr.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -33,7 +34,7 @@ class WelcomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    Tr(
                       'Start your\nFitness Journey',
                       style: textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -41,9 +42,8 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      'Track your workouts and follow your progress.\n'
-                      'Everything stays on your device.',
+                    Tr(
+                      'Track your workouts and follow your progress.\nEverything stays on your device.',
                       style: textTheme.bodyMedium
                           ?.copyWith(color: scheme.onSurfaceVariant),
                     ),

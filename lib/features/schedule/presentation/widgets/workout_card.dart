@@ -4,6 +4,8 @@ import '../../../../core/widgets/hero_surface.dart';
 import '../../domain/entities/workout_schedule.dart';
 import '../workout_navigation.dart';
 import 'workout_menu_button.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "My schedule" card: title, first exercises, progress. Expands (Hero) into
 /// the full-screen session on tap.
@@ -46,7 +48,7 @@ class WorkoutCard extends StatelessWidget {
               if (exercises.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
-                  child: Text(
+                  child: Tr(
                     'No exercises yet. Tap to add some.',
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
@@ -81,7 +83,7 @@ class WorkoutCard extends StatelessWidget {
                   ),
                 if (extra > 0)
                   Text(
-                    '+$extra more',
+                    '+$extra ${context.tr('more')}',
                     style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
                   ),
               ],

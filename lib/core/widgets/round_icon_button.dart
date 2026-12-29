@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 
 /// Circular outlined icon button (back / more).
 class RoundIconButton extends StatelessWidget {
@@ -18,7 +19,7 @@ class RoundIconButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Tooltip(
-      message: tooltip ?? '',
+      message: context.tr(tooltip ?? ''),
       child: Material(
         color: scheme.surface,
         shape: CircleBorder(side: BorderSide(color: scheme.outlineVariant)),

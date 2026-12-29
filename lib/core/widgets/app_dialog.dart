@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
+import '../l10n/tr.dart';
+import '../theme/app_surfaces.dart';
 
 /// Graphite scrim (never pure black).
 const Color _scrim = Color(0xFF121212);
@@ -12,7 +15,7 @@ Future<T?> showAppDialog<T>({
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierLabel: 'Dismiss',
+    barrierLabel: context.tr('Dismiss'),
     barrierColor: _scrim.withValues(alpha: 0.6),
     transitionDuration: const Duration(milliseconds: 220),
     pageBuilder: (dialogContext, _, __) {
@@ -85,13 +88,13 @@ class AppDialogSurface extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title,
+                context.tr(title),
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  subtitle!,
+                  context.tr(subtitle!),
                   style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
                 ),
               ],
@@ -128,16 +131,20 @@ Future<bool> showConfirmDialog(
     context: context,
     builder: (dialogContext) => AppDialogSurface(
       title: title,
-      child: Text(message),
+      child: Tr(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('Cancel'),
+          child: const Tr('Cancel'),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(96, 44),
+            backgroundColor: Theme.of(dialogContext).colorScheme.danger,
+            foregroundColor: Theme.of(dialogContext).colorScheme.surface,
+          ),
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(confirmLabel),
+          child: Tr(confirmLabel),
         ),
       ],
     ),

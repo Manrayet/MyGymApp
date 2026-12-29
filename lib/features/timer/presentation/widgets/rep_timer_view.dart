@@ -7,6 +7,8 @@ import '../../../../core/widgets/progress_ring.dart';
 import '../providers/timer_providers.dart';
 import 'time_format.dart';
 import 'timer_button.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
 
 class RepTimerView extends ConsumerWidget {
   const RepTimerView({super.key});
@@ -87,13 +89,15 @@ class _RingLabel extends StatelessWidget {
     final idle = state.status == TimerStatus.idle;
     final phase = state.phase == RepPhase.eccentric ? 'DOWN' : 'UP';
     final showSeconds = !idle;
-    final reps = state.reps == 1 ? '1 rep' : '${state.reps} reps';
+    final reps = state.reps == 1
+        ? '1 ${context.tr('rep')}'
+        : '${state.reps} ${context.tr('reps')}';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (!idle)
-          Text(state.status == TimerStatus.paused ? 'PAUSED' : phase, style: muted),
+          Tr(state.status == TimerStatus.paused ? 'PAUSED' : phase, style: muted),
         Text(
           showSeconds ? '${state.secondsLeft}' : '${state.reps}',
           style: TextStyle(
@@ -103,7 +107,7 @@ class _RingLabel extends StatelessWidget {
             fontFeatures: tabularFigures,
           ),
         ),
-        Text(showSeconds ? reps : 'reps', style: muted),
+        Text(showSeconds ? reps : context.tr('reps'), style: muted),
       ],
     );
   }
@@ -136,10 +140,10 @@ class _Phases extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text.rich(
                   TextSpan(
-                    text: '$seconds sec ',
+                    text: '$seconds ${context.tr('sec')} ',
                     children: [
                       TextSpan(
-                        text: '($name)',
+                        text: '(${context.tr(name)})',
                         style: TextStyle(color: scheme.onSurfaceVariant),
                       ),
                     ],
@@ -153,13 +157,13 @@ class _Phases extends StatelessWidget {
             ),
             if (idle) ...[
               IconButton(
-                tooltip: 'Less $name time',
+                tooltip: '− ${context.tr(name)}',
                 visualDensity: VisualDensity.compact,
                 onPressed: seconds > 1 ? () => set(seconds - 1) : null,
                 icon: const Icon(Icons.remove_circle_outline_rounded),
               ),
               IconButton(
-                tooltip: 'More $name time',
+                tooltip: '+ ${context.tr(name)}',
                 visualDensity: VisualDensity.compact,
                 onPressed: seconds < 10 ? () => set(seconds + 1) : null,
                 icon: const Icon(Icons.add_circle_outline_rounded),

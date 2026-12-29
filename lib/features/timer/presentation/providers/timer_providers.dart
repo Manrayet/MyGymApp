@@ -96,6 +96,26 @@ class CountdownNotifier extends Notifier<CountdownState> {
     );
   }
 
+  /// Re-aligns with the saved session (app reopened, notification button).
+  void restore({
+    required bool running,
+    required int durationSeconds,
+    required int remainingMs,
+  }) {
+    _ticker?.stop();
+    state = state.copyWith(durationSeconds: durationSeconds);
+    if (remainingMs <= 0) {
+      state = state.copyWith(status: TimerStatus.finished, remainingMs: 0);
+    } else if (running) {
+      _run(remainingMs);
+    } else {
+      state = state.copyWith(
+        status: TimerStatus.paused,
+        remainingMs: remainingMs,
+      );
+    }
+  }
+
   void _run(int fromMs) {
     _baseMs = fromMs;
     _ticker?.dispose();
@@ -110,8 +130,8 @@ class CountdownNotifier extends Notifier<CountdownState> {
       return;
     }
     _ticker?.stop();
+    // The end signal is handled by TimerPlatformSync.
     state = state.copyWith(status: TimerStatus.finished, remainingMs: 0);
-    Haptics.vibrate(); // always on: the end of a rest must be noticed
   }
 }
 
@@ -123,15 +143,27 @@ final countdownProvider =
 // ---------------------------------------------------------------------------
 
 class StopwatchState {
-  const StopwatchState({this.status = TimerStatus.idle, this.elapsedMs = 0});
+  const StopwatchState({
+    this.status = TimerStatus.idle,
+    this.elapsedMs = 0,
+    this.laps = const [],
+  });
 
   final TimerStatus status;
   final int elapsedMs;
 
-  StopwatchState copyWith({TimerStatus? status, int? elapsedMs}) {
+  /// Elapsed time at each lap (added from the notification), oldest first.
+  final List<int> laps;
+
+  StopwatchState copyWith({
+    TimerStatus? status,
+    int? elapsedMs,
+    List<int>? laps,
+  }) {
     return StopwatchState(
       status: status ?? this.status,
       elapsedMs: elapsedMs ?? this.elapsedMs,
+      laps: laps ?? this.laps,
     );
   }
 }
@@ -149,14 +181,18 @@ class StopwatchNotifier extends Notifier<StopwatchState> {
   /// Starts, or resumes after a pause.
   void start() {
     if (state.status == TimerStatus.running) return;
-    _baseMs = state.elapsedMs;
+    _tickFrom(state.elapsedMs);
+    state = state.copyWith(status: TimerStatus.running);
+  }
+
+  void _tickFrom(int elapsedMs) {
+    _baseMs = elapsedMs;
     _ticker?.dispose();
     _ticker = Ticker(
       (elapsed) => state = state.copyWith(
         elapsedMs: _baseMs + elapsed.inMilliseconds,
       ),
     )..start();
-    state = state.copyWith(status: TimerStatus.running);
   }
 
   void pause() {
@@ -168,6 +204,21 @@ class StopwatchNotifier extends Notifier<StopwatchState> {
   void reset() {
     _ticker?.stop();
     state = const StopwatchState();
+  }
+
+  /// Re-aligns with the saved session (app reopened, notification button).
+  void restore({
+    required bool running,
+    required int elapsedMs,
+    required List<int> laps,
+  }) {
+    _ticker?.stop();
+    if (running) _tickFrom(elapsedMs);
+    state = StopwatchState(
+      status: running ? TimerStatus.running : TimerStatus.paused,
+      elapsedMs: elapsedMs,
+      laps: laps,
+    );
   }
 }
 

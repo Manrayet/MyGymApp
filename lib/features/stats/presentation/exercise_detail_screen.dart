@@ -13,6 +13,8 @@ import 'providers/stats_providers.dart';
 import 'widgets/detail_header.dart';
 import 'widgets/history_chart.dart';
 import 'widgets/history_row.dart';
+import '../../../core/l10n/app_strings.dart';
+import '../../../core/l10n/tr.dart';
 
 /// Chart pinned on top + History of one exercise.
 class ExerciseDetailScreen extends ConsumerStatefulWidget {
@@ -90,7 +92,7 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                     ),
                 ],
                 labelOf: (v) => v <= 0
-                    ? 'Bodyweight'
+                    ? context.tr('Bodyweight')
                     : '${formatNumber(v)} ${UnitConverter.weightLabel(unit)}',
                 emptyText: 'No records yet',
                 selectedId: _selectedId,
@@ -101,7 +103,7 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
               padding: EdgeInsets.symmetric(horizontal: 24),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: Tr(
                   'History',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
@@ -114,7 +116,8 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                   for (final r in records.reversed)
                     HistoryRow(
                       key: ValueKey(r.id),
-                      title: '${describe(r.weightKg)} - ${r.reps} reps',
+                      title:
+                          '${describe(r.weightKg)} - ${r.reps} ${context.tr('reps')}',
                       date: r.date,
                       selected: r.id == _selectedId,
                       onTap: () => setState(() => _selectedId = r.id),

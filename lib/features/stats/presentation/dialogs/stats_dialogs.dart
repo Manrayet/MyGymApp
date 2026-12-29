@@ -11,6 +11,9 @@ import '../../../../shared/storage/data/photo_store.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../../../records/domain/entities/personal_record.dart';
 import '../../../records/domain/entities/weight_entry.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/tr.dart';
+import '../../../../core/theme/app_surfaces.dart';
 
 typedef WeightResult = ({
   double weightKg,
@@ -53,10 +56,11 @@ Future<RecordResult?> showRecordDialog(
   );
 }
 
-Future<String?> showExerciseNameDialog(BuildContext context) {
+/// New exercise, or rename when [initial] is given.
+Future<String?> showExerciseNameDialog(BuildContext context, {String? initial}) {
   return showAppDialog<String>(
     context: context,
-    builder: (_) => const _NameDialog(),
+    builder: (_) => _NameDialog(initial: initial),
   );
 }
 
@@ -69,12 +73,12 @@ final List<TextInputFormatter> _decimal = [
 List<Widget> _actions(BuildContext context, VoidCallback onSave) => [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
+        child: const Tr('Cancel'),
       ),
       FilledButton(
         style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
         onPressed: onSave,
-        child: const Text('Save'),
+        child: const Tr('Save'),
       ),
     ];
 
@@ -195,7 +199,7 @@ class _WeightDialogState extends State<_WeightDialog> {
   Widget _heightFields() {
     InputDecoration decoration(String label) => InputDecoration(
           labelText: label,
-          errorText: _heightError ? 'Check' : null,
+          errorText: _heightError ? context.tr('Check') : null,
         );
     Widget field(TextEditingController controller, String label) => TextField(
           controller: controller,
@@ -208,11 +212,11 @@ class _WeightDialogState extends State<_WeightDialog> {
         );
 
     if (widget.heightUnit == HeightUnit.cm) {
-      return field(_heightMain, 'Height in cm (optional)');
+      return field(_heightMain, context.tr('Height in cm (optional)'));
     }
     return Row(
       children: [
-        Expanded(child: field(_heightMain, 'Height ft')),
+        Expanded(child: field(_heightMain, context.tr('Height ft'))),
         const SizedBox(width: 12),
         Expanded(child: field(_heightInches, 'in')),
       ],
@@ -305,8 +309,9 @@ class _WeightDialogState extends State<_WeightDialog> {
               if (_error) setState(() => _error = false);
             },
             decoration: InputDecoration(
-              labelText: 'Weight (${UnitConverter.weightLabel(widget.unit)})',
-              errorText: _error ? 'Enter a valid weight' : null,
+              labelText:
+                  '${context.tr('Weight')} (${UnitConverter.weightLabel(widget.unit)})',
+              errorText: _error ? context.tr('Enter a valid weight') : null,
             ),
           ),
           const SizedBox(height: 12),
@@ -327,7 +332,7 @@ class _WeightDialogState extends State<_WeightDialog> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: _picking ? null : _pickPhoto,
-                  child: Text(
+                  child: Tr(
                     _hasPhoto ? 'Replace photo' : 'Upload photo (optional)',
                     textAlign: TextAlign.center,
                   ),
@@ -335,7 +340,8 @@ class _WeightDialogState extends State<_WeightDialog> {
               ),
               if (_hasPhoto)
                 IconButton(
-                  tooltip: 'Remove photo',
+                  tooltip: context.tr('Remove photo'),
+                  color: scheme.danger,
                   onPressed: () => setState(() {
                     _newPhoto = null;
                     _removed = true;
@@ -351,7 +357,7 @@ class _WeightDialogState extends State<_WeightDialog> {
           if (_photoError != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
+              child: Tr(
                 _photoError!,
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
@@ -420,7 +426,8 @@ class _RecordDialogState extends State<_RecordDialog> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: _decimal,
             decoration: InputDecoration(
-              labelText: 'Weight (${UnitConverter.weightLabel(widget.unit)})',
+              labelText:
+                  '${context.tr('Weight')} (${UnitConverter.weightLabel(widget.unit)})',
             ),
           ),
           const SizedBox(height: 12),
@@ -429,8 +436,8 @@ class _RecordDialogState extends State<_RecordDialog> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: 'Reps',
-              errorText: _error ? 'Check weight and reps' : null,
+              labelText: context.tr('Reps'),
+              errorText: _error ? context.tr('Check weight and reps') : null,
             ),
           ),
           const SizedBox(height: 12),
@@ -445,14 +452,16 @@ class _RecordDialogState extends State<_RecordDialog> {
 }
 
 class _NameDialog extends StatefulWidget {
-  const _NameDialog();
+  const _NameDialog({this.initial});
+
+  final String? initial;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
 }
 
 class _NameDialogState extends State<_NameDialog> {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.initial);
 
   @override
   void dispose() {
@@ -468,14 +477,14 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     return AppDialogSurface(
-      title: 'Add an exercise',
+      title: widget.initial == null ? 'Add an exercise' : 'Rename exercise',
       actions: _actions(context, _save),
       child: TextField(
         controller: _name,
         autofocus: true,
         textCapitalization: TextCapitalization.words,
         onSubmitted: (_) => _save(),
-        decoration: const InputDecoration(labelText: 'Name'),
+        decoration: InputDecoration(labelText: context.tr('Name')),
       ),
     );
   }

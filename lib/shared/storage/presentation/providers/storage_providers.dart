@@ -168,6 +168,35 @@ class AppDataNotifier extends AsyncNotifier<AppData> {
   /// Replaces everything with an already validated backup.
   Future<void> replaceAll(AppData data) => _commit(data);
 
+  /// Renames the exercise in the records and in the Statistics list.
+  Future<void> renameExercise(String from, String to) {
+    bool matches(String n) => n.toLowerCase() == from.toLowerCase();
+    final value = to.trim();
+    return _commit(
+      _current.copyWith(
+        records: [
+          for (final r in _current.records)
+            matches(r.exerciseName) ? r.copyWith(exerciseName: value) : r,
+        ],
+        trackedExercises: [
+          for (final n in _current.trackedExercises) matches(n) ? value : n,
+        ],
+      ),
+    );
+  }
+
+  /// Removes the exercise and its whole history (workouts are untouched).
+  Future<void> deleteExercise(String name) {
+    bool other(String n) => n.toLowerCase() != name.toLowerCase();
+    return _commit(
+      _current.copyWith(
+        records:
+            _current.records.where((r) => other(r.exerciseName)).toList(),
+        trackedExercises: _current.trackedExercises.where(other).toList(),
+      ),
+    );
+  }
+
   // Backup / restore / reset
   Future<void> importFromJsonString(String raw) async {
     final data =

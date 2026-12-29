@@ -25,6 +25,9 @@ abstract final class AppDates {
 
   static String _language = 'en';
 
+  /// Language used by code without a BuildContext.
+  static String get language => _language;
+
   /// Set by the app widget from the active locale.
   static void useLanguage(String code) =>
       _language = _names.containsKey(code) ? code : 'en';

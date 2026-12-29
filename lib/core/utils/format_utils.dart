@@ -1,5 +1,7 @@
 import '../../features/profile/domain/entities/user_profile.dart';
 import 'unit_converter.dart';
+import '../l10n/app_strings.dart';
+import 'app_dates.dart';
 
 /// 60.0 -> "60", 62.5 -> "62.5"
 String formatNumber(double v) =>
@@ -7,7 +9,7 @@ String formatNumber(double v) =>
 
 /// Load stored in kg, shown in the user's unit ("60 kg", "132.3 lbs").
 String formatLoad(double kg, WeightUnit unit) {
-  if (kg <= 0) return 'Bodyweight';
+  if (kg <= 0) return AppStrings.of(AppDates.language, 'Bodyweight');
   final display = UnitConverter.weightToDisplay(kg, unit);
   return '${formatNumber(display)} ${UnitConverter.weightLabel(unit)}';
 }
