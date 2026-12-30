@@ -1,16 +1,21 @@
-# Android setup for timer notifications
+# Native timer notifications (replaces the flutter_local_notifications setup)
 
-## 1. Packages
-    flutter pub add flutter_local_notifications timezone wakelock_plus vibration
+## 1. Remove the old plugin
 
-## 2. android/app/src/main/AndroidManifest.xml
+    flutter pub remove flutter_local_notifications timezone
+
+In `AndroidManifest.xml` delete the three `com.dexterous...` receivers and the
+`RECEIVE_BOOT_COMPLETED` permission. In `android/app/build.gradle.kts` you can
+remove desugaring (`isCoreLibraryDesugaringEnabled`, `coreLibraryDesugaring`)
+and go back to `compileSdk = flutter.compileSdkVersion`.
+
+## 2. AndroidManifest.xml
 
 Inside `<manifest>`:
 
 ```xml
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 <uses-permission android:name="android.permission.VIBRATE" />
-<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
     android:maxSdkVersion="32" />
@@ -19,48 +24,32 @@ Inside `<manifest>`:
 Inside `<application>`:
 
 ```xml
-<receiver android:exported="false"
-    android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
-<receiver android:exported="false"
-    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-<receiver android:exported="false"
-    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
-    <intent-filter>
-        <action android:name="android.intent.action.BOOT_COMPLETED" />
-        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
-    </intent-filter>
-</receiver>
+<receiver android:name="mygymapp.timer.TimerReceiver" android:exported="false" />
 ```
 
 ## 3. android/app/build.gradle.kts
 
-Merge into the existing blocks:
-
 ```kotlin
-android {
-    compileSdk = 37
-
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-}
-
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("androidx.core:core-ktx:1.15.0")
 }
 ```
 
-## 4. Remove the old compileSdk workaround
+## 4. MainActivity.kt
 
-If `android/build.gradle.kts` still has the `afterEvaluate { ... compileSdkVersion(36) }`
-block, DELETE it: it would force the plugins back to 36.
+Keep your `package` line and make the class look like this:
 
-## 5. If Gradle complains about versions
+```kotlin
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import mygymapp.timer.TimerBridge
 
-The notification plugin needs Android Gradle Plugin 9.1.1 or later
-(`android/settings.gradle.kts`). AGP 9.1 in turn may ask for a newer Gradle:
-use the version named in the error in `android/gradle/wrapper/gradle-wrapper.properties`.
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        TimerBridge.attach(this, flutterEngine)
+    }
+}
+```
+
+The `kotlin/mygymapp/timer/` folder can stay where it is.

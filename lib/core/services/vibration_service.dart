@@ -24,6 +24,7 @@ int vibrationAmplitude(VibrationIntensity intensity) => switch (intensity) {
 
 /// End-of-timer vibration while the app is open (full customisation).
 Future<void> vibrateForProfile(UserProfile profile) async {
+  if (!profile.vibrationEnabled) return;
   final timings = vibrationTimings(
     profile.vibrationPattern,
     profile.vibrationDurationMs,

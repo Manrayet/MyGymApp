@@ -1,10 +1,10 @@
-import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/services/timer_notifications.dart';
 import '../../../core/services/vibration_service.dart';
 import '../../profile/domain/entities/user_profile.dart';
@@ -25,7 +25,6 @@ class TimerPlatformSync extends ConsumerStatefulWidget {
 
 class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
   final _store = TimerSessionStore();
-  final _port = ReceivePort();
   late final AppLifecycleListener _lifecycle;
   Future<void> _queue = Future<void>.value();
   int _endsAtMs = 0;
@@ -34,17 +33,13 @@ class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
   @override
   void initState() {
     super.initState();
-    IsolateNameServer.removePortNameMapping(timerPortName);
-    IsolateNameServer.registerPortWithName(_port.sendPort, timerPortName);
-    _port.listen((_) => _restore());
+    TimerNotifications.onChanged(_restore);
     _lifecycle = AppLifecycleListener(onResume: _restore);
     WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
   }
 
   @override
   void dispose() {
-    IsolateNameServer.removePortNameMapping(timerPortName);
-    _port.close();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -80,6 +75,8 @@ class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
     } else if (ref.read(stopwatchProvider).status != TimerStatus.idle) {
       ref.read(stopwatchProvider.notifier).reset();
     }
+    // Redraws after returning (e.g. from the permission dialog).
+    _enqueue(() => TimerNotifications.sync('all'));
   }
 
   TimerSession _snapshot() {
@@ -94,6 +91,11 @@ class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
           _ => SessionStatus.idle,
         };
 
+    final language = profile.language == AppLanguage.system
+        ? PlatformDispatcher.instance.locale.languageCode
+        : profile.language.name;
+    String tr(String key) => AppStrings.of(language, key);
+
     return TimerSession(
       countdown: map(c.status),
       durationSeconds: c.durationSeconds,
@@ -103,13 +105,26 @@ class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
       elapsedMs: w.elapsedMs,
       startedAtMs: now - w.elapsedMs,
       laps: w.laps,
-      language: profile.language == AppLanguage.system
-          ? PlatformDispatcher.instance.locale.languageCode
-          : profile.language.name,
-      vibration: vibrationTimings(
-        profile.vibrationPattern,
-        profile.vibrationDurationMs,
-      ),
+      vibration: profile.vibrationEnabled
+          ? vibrationTimings(
+              profile.vibrationPattern,
+              profile.vibrationDurationMs,
+            )
+          : const [],
+      labels: {
+        'timer': tr('Timer'),
+        'stopwatch': tr('Stopwatch'),
+        'paused': tr('Paused'),
+        'pause': tr('Pause'),
+        'resume': tr('Resume'),
+        'cancel': tr('Cancel'),
+        'stop': tr('Stop'),
+        'reset': tr('Reset'),
+        'lap': tr('Lap'),
+        'noLaps': tr('No laps completed'),
+        'laps': tr('Laps completed: {n}'),
+        'done': tr("Time's up"),
+      },
     );
   }
 
@@ -126,8 +141,8 @@ class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
         _asked = true;
         await TimerNotifications.requestPermission();
       }
-      if (countdown) await TimerNotifications.syncCountdown(session);
-      if (stopwatch) await TimerNotifications.syncStopwatch(session);
+      if (countdown) await TimerNotifications.sync('countdown');
+      if (stopwatch) await TimerNotifications.sync('stopwatch');
     });
   }
 
@@ -165,7 +180,12 @@ class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
     });
     ref.listen(
       userProfileProvider.select(
-        (p) => (p.language, p.vibrationPattern, p.vibrationDurationMs),
+        (p) => (
+          p.language,
+          p.vibrationEnabled,
+          p.vibrationPattern,
+          p.vibrationDurationMs,
+        ),
       ),
       (_, __) => _push(countdown: true, stopwatch: true),
     );

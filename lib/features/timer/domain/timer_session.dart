@@ -5,19 +5,8 @@ import 'package:path_provider/path_provider.dart';
 
 enum SessionStatus { idle, running, paused }
 
-/// Action ids used by the notification buttons.
-abstract final class TimerActions {
-  static const countdownPause = 'countdown_pause';
-  static const countdownResume = 'countdown_resume';
-  static const countdownStop = 'countdown_stop';
-  static const watchLap = 'watch_lap';
-  static const watchPause = 'watch_pause';
-  static const watchResume = 'watch_resume';
-  static const watchStop = 'watch_stop';
-}
-
-/// Wall-clock snapshot of the running timers. It is the only thing needed to
-/// draw the notifications and to restore the app, even from another isolate.
+/// Wall-clock snapshot of the timers. Shared with the native Android code,
+/// which draws the notifications and applies their buttons to this file.
 class TimerSession {
   const TimerSession({
     this.countdown = SessionStatus.idle,
@@ -28,8 +17,8 @@ class TimerSession {
     this.elapsedMs = 0,
     this.startedAtMs = 0,
     this.laps = const [],
-    this.language = 'en',
-    this.vibration = const [0, 500],
+    this.vibration = const [],
+    this.labels = const {},
   });
 
   final SessionStatus countdown;
@@ -40,8 +29,12 @@ class TimerSession {
   final int elapsedMs;
   final int startedAtMs;
   final List<int> laps;
-  final String language;
+
+  /// End-of-timer timings; empty = vibration off.
   final List<int> vibration;
+
+  /// Notification texts in the app language.
+  final Map<String, String> labels;
 
   int remainingAt(DateTime now) => countdown == SessionStatus.running
       ? endsAtMs - now.millisecondsSinceEpoch
@@ -50,60 +43,6 @@ class TimerSession {
   int elapsedAt(DateTime now) => watch == SessionStatus.running
       ? now.millisecondsSinceEpoch - startedAtMs
       : elapsedMs;
-
-  TimerSession apply(String action, DateTime now) {
-    final t = now.millisecondsSinceEpoch;
-    switch (action) {
-      case TimerActions.countdownPause
-          when countdown == SessionStatus.running:
-        final left = remainingAt(now);
-        return _copy(
-          countdown: SessionStatus.paused,
-          remainingMs: left < 0 ? 0 : left,
-        );
-      case TimerActions.countdownResume
-          when countdown == SessionStatus.paused:
-        return _copy(
-          countdown: SessionStatus.running,
-          endsAtMs: t + remainingMs,
-        );
-      case TimerActions.countdownStop:
-        return _copy(countdown: SessionStatus.idle);
-      case TimerActions.watchLap when watch == SessionStatus.running:
-        return _copy(laps: [...laps, elapsedAt(now)]);
-      case TimerActions.watchPause when watch == SessionStatus.running:
-        return _copy(watch: SessionStatus.paused, elapsedMs: elapsedAt(now));
-      case TimerActions.watchResume when watch == SessionStatus.paused:
-        return _copy(watch: SessionStatus.running, startedAtMs: t - elapsedMs);
-      case TimerActions.watchStop:
-        return _copy(watch: SessionStatus.idle, elapsedMs: 0, laps: const []);
-      default:
-        return this;
-    }
-  }
-
-  TimerSession _copy({
-    SessionStatus? countdown,
-    int? remainingMs,
-    int? endsAtMs,
-    SessionStatus? watch,
-    int? elapsedMs,
-    int? startedAtMs,
-    List<int>? laps,
-  }) {
-    return TimerSession(
-      countdown: countdown ?? this.countdown,
-      durationSeconds: durationSeconds,
-      remainingMs: remainingMs ?? this.remainingMs,
-      endsAtMs: endsAtMs ?? this.endsAtMs,
-      watch: watch ?? this.watch,
-      elapsedMs: elapsedMs ?? this.elapsedMs,
-      startedAtMs: startedAtMs ?? this.startedAtMs,
-      laps: laps ?? this.laps,
-      language: language,
-      vibration: vibration,
-    );
-  }
 
   Map<String, dynamic> toJson() => {
         'countdown': countdown.name,
@@ -114,8 +53,8 @@ class TimerSession {
         'elapsedMs': elapsedMs,
         'startedAtMs': startedAtMs,
         'laps': laps,
-        'language': language,
         'vibration': vibration,
+        'labels': labels,
       };
 
   factory TimerSession.fromJson(Map<String, dynamic> j) => TimerSession(
@@ -127,8 +66,8 @@ class TimerSession {
         elapsedMs: j['elapsedMs'] as int,
         startedAtMs: j['startedAtMs'] as int,
         laps: (j['laps'] as List).cast<int>(),
-        language: j['language'] as String,
-        vibration: (j['vibration'] as List).cast<int>(),
+        vibration: (j['vibration'] as List? ?? const []).cast<int>(),
+        labels: (j['labels'] as Map? ?? const {}).cast<String, String>(),
       );
 }
 

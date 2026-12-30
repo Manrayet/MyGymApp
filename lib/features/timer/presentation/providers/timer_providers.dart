@@ -2,6 +2,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/haptics.dart';
+import '../../../../shared/storage/presentation/providers/storage_providers.dart';
 
 enum TimerMode { timer, stopwatch, repTimer }
 
@@ -63,13 +64,26 @@ class CountdownNotifier extends Notifier<CountdownState> {
   @override
   CountdownState build() {
     ref.onDispose(() => _ticker?.dispose());
-    return const CountdownState();
+    // Last used duration (data is preloaded before the app starts).
+    final saved = (ref.read(appDataProvider).value?.profile.lastTimerSeconds ?? 90)
+        .clamp(1, maxSeconds)
+        .toInt();
+    return CountdownState(durationSeconds: saved, remainingMs: saved * 1000);
   }
 
   void setDuration(int seconds) {
     if (state.status != TimerStatus.idle) return;
     final value = seconds.clamp(0, maxSeconds).toInt();
     state = state.copyWith(durationSeconds: value, remainingMs: value * 1000);
+
+    final data = ref.read(appDataProvider);
+    if (value > 0 &&
+        data.hasValue &&
+        data.requireValue.profile.lastTimerSeconds != value) {
+      ref
+          .read(appDataProvider.notifier)
+          .updateProfile((p) => p.copyWith(lastTimerSeconds: value));
+    }
   }
 
   void start() {

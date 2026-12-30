@@ -51,6 +51,8 @@ class UserProfile {
     this.vibrationPattern = VibrationPattern.two,
     this.vibrationIntensity = VibrationIntensity.high,
     this.vibrationDurationMs = 500,
+    this.vibrationEnabled = true,
+    this.lastTimerSeconds = 90,
   });
 
   @JsonKey(defaultValue: '')
@@ -136,6 +138,14 @@ class UserProfile {
   @JsonKey(defaultValue: 500)
   final int vibrationDurationMs;
 
+  /// Master switch of the end-of-timer vibration.
+  @JsonKey(defaultValue: true)
+  final bool vibrationEnabled;
+
+  /// Last duration set on the countdown.
+  @JsonKey(defaultValue: 90)
+  final int lastTimerSeconds;
+
   UserProfile copyWith({
     String? name,
     double? weightKg,
@@ -154,6 +164,8 @@ class UserProfile {
     VibrationPattern? vibrationPattern,
     VibrationIntensity? vibrationIntensity,
     int? vibrationDurationMs,
+    bool? vibrationEnabled,
+    int? lastTimerSeconds,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -174,6 +186,8 @@ class UserProfile {
       vibrationPattern: vibrationPattern ?? this.vibrationPattern,
       vibrationIntensity: vibrationIntensity ?? this.vibrationIntensity,
       vibrationDurationMs: vibrationDurationMs ?? this.vibrationDurationMs,
+      vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+      lastTimerSeconds: lastTimerSeconds ?? this.lastTimerSeconds,
     );
   }
 

@@ -77,6 +77,8 @@ UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => UserProfile(
       ) ??
       VibrationIntensity.high,
   vibrationDurationMs: (json['vibrationDurationMs'] as num?)?.toInt() ?? 500,
+  vibrationEnabled: json['vibrationEnabled'] as bool? ?? true,
+  lastTimerSeconds: (json['lastTimerSeconds'] as num?)?.toInt() ?? 90,
 );
 
 Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
@@ -100,6 +102,8 @@ Map<String, dynamic> _$UserProfileToJson(UserProfile instance) =>
       'vibrationIntensity':
           _$VibrationIntensityEnumMap[instance.vibrationIntensity]!,
       'vibrationDurationMs': instance.vibrationDurationMs,
+      'vibrationEnabled': instance.vibrationEnabled,
+      'lastTimerSeconds': instance.lastTimerSeconds,
     };
 
 const _$WeightUnitEnumMap = {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lbs'};

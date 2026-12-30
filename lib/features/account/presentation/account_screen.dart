@@ -11,6 +11,7 @@ import '../../../core/utils/format_utils.dart';
 import '../../../core/utils/unit_converter.dart';
 import '../../../core/widgets/pill_toggle.dart';
 import '../../../core/widgets/popover_menu.dart';
+import '../../../core/widgets/smooth_switcher.dart';
 import '../../../shared/storage/presentation/providers/photo_providers.dart';
 import '../../../shared/storage/presentation/providers/storage_providers.dart';
 import '../../onboarding/presentation/providers/onboarding_provider.dart';
@@ -196,6 +197,23 @@ class AccountScreen extends ConsumerWidget {
           AccountSection(
             title: context.tr('Vibration'),
             children: [
+              Column(
+                children: [
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                    title: Text(context.tr('Vibration')),
+                    value: profile.vibrationEnabled,
+                    onChanged: (v) =>
+                        update((p) => p.copyWith(vibrationEnabled: v)),
+                  ),
+                  // Customisation only exists while vibration is on; the
+                  // saved values come back untouched.
+                  SmoothSwitcher(
+                    child: profile.vibrationEnabled
+                        ? Column(
+                            key: const ValueKey('vibration-options'),
+                            children: [
+                          const Divider(indent: 20, endIndent: 20),
               AccountControl(
                 label: context.tr('Pattern'),
                 child: PillToggle<VibrationPattern>(
@@ -212,6 +230,7 @@ class AccountScreen extends ConsumerWidget {
                       update((p) => p.copyWith(vibrationPattern: v)),
                 ),
               ),
+                          const Divider(indent: 20, endIndent: 20),
               AccountControl(
                 label: context.tr('Intensity'),
                 child: PillToggle<VibrationIntensity>(
@@ -227,6 +246,7 @@ class AccountScreen extends ConsumerWidget {
                       update((p) => p.copyWith(vibrationIntensity: v)),
                 ),
               ),
+                          const Divider(indent: 20, endIndent: 20),
               AccountControl(
                 label: context.tr('Pulse length'),
                 child: PillToggle<int>(
@@ -238,11 +258,21 @@ class AccountScreen extends ConsumerWidget {
                       update((p) => p.copyWith(vibrationDurationMs: ms)),
                 ),
               ),
+                          const Divider(indent: 20, endIndent: 20),
               AccountRow(
                 label: context.tr('Test vibration'),
                 hint: context.tr('Intensity applies while the app is open'),
                 icon: Icons.vibration_rounded,
                 onTap: () => vibrateForProfile(profile),
+              ),
+                            ],
+                          )
+                        : const SizedBox(
+                            key: ValueKey('vibration-off'),
+                            width: double.infinity,
+                          ),
+                  ),
+                ],
               ),
             ],
           ),

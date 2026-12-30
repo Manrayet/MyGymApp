@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The icon is referenced by name from Dart: keep it in release builds. -->
+<!-- Referenced by name from Kotlin: keep them in release builds. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_timer" />
+    tools:keep="@drawable/ic_stat_timer,@drawable/ic_notif_timer,@drawable/ic_notif_stopwatch,@layout/timer_notification_small,@layout/timer_notification_big" />

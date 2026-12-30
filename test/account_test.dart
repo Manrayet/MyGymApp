@@ -79,4 +79,32 @@ void main() {
     expect(data.profile.heightCm, 180);
     expect(data.weightEntries.every((e) => e.heightCm == 170), isTrue);
   });
+
+  testWidgets('vibration options hide when vibration is off', (tester) async {
+    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageRepositoryProvider.overrideWithValue(FakeStorageRepository()),
+          photoDirectoryProvider
+              .overrideWith((ref) async => Directory.systemTemp),
+        ],
+        child: const MyGymApp(home: Scaffold(body: AccountScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pattern'), findsOneWidget);
+
+    final toggle = find.widgetWithText(SwitchListTile, 'Vibration');
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Pattern'), findsNothing);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Pattern'), findsOneWidget);
+  });
 }

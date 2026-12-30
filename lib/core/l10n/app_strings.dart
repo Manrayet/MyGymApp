@@ -45,7 +45,7 @@ abstract final class AppStrings {
     'weightUnit': ['Weight unit', 'Unità di peso', 'Unidad de peso', 'Unité de poids', 'Gewichtseinheit'],
     'heightUnit': ['Height unit', 'Unità di altezza', 'Unidad de altura', 'Unité de taille', 'Längeneinheit'],
     'haptics': ['Touch vibration', 'Vibrazione al tocco', 'Vibración táctil', 'Vibration tactile', 'Haptik'],
-    'hapticsHint': ['Timers still vibrate when they end', 'I timer vibrano comunque alla fine', 'Los timers vibran al terminar', 'Les minuteurs vibrent à la fin', 'Timer vibrieren trotzdem'],
+    'hapticsHint': ['Taps and selections', 'Tocchi e selezioni', 'Toques y selecciones', 'Touches et sélections', 'Tippen und Auswählen'],
     'upcomingWindow': ['Upcoming: days after this week', 'In programma: giorni oltre la settimana', 'Próximos: días extra', 'À venir : jours en plus', 'Demnächst: Zusatztage'],
     'retention': ['Keep workouts for', 'Conserva le schede per', 'Conservar rutinas', 'Conserver les séances', 'Trainings behalten'],
     'months': ['{n} months', '{n} mesi', '{n} meses', '{n} mois', '{n} Monate'],
@@ -76,6 +76,8 @@ abstract final class AppStrings {
 
   /// Keyed by the English phrase. Order: it, es, fr, de.
   static const Map<String, List<String>> _phrases = {
+    'No laps completed': ['Nessun giro completato', 'Sin vueltas completadas', 'Aucun tour terminé', 'Keine Runde beendet'],
+    'Laps completed: {n}': ['Giri completati: {n}', 'Vueltas: {n}', 'Tours terminés : {n}', 'Runden: {n}'],
     'Cancel': ['Annulla', 'Cancelar', 'Annuler', 'Abbrechen'],
     'Save': ['Salva', 'Guardar', 'Enregistrer', 'Speichern'],
     'Delete': ['Elimina', 'Eliminar', 'Supprimer', 'Löschen'],
@@ -181,7 +183,7 @@ abstract final class AppStrings {
     'Reset': ['Azzera', 'Reiniciar', 'Réinitialiser', 'Zurücksetzen'],
     'Quit': ['Esci', 'Salir', 'Quitter', 'Beenden'],
     'Stop': ['Ferma', 'Detener', 'Arrêter', 'Stopp'],
-    'Lap': ['Giro', 'Vuelta', 'Tour', 'Runde'],
+    'Lap': ['Parziale', 'Vuelta', 'Tour', 'Runde'],
     'Paused': ['In pausa', 'En pausa', 'En pause', 'Pausiert'],
     'Running': ['In corso', 'En marcha', 'En cours', 'Läuft'],
     'Time\'s up': ['Tempo scaduto', 'Tiempo cumplido', 'Temps écoulé', 'Zeit abgelaufen'],
