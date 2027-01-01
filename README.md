@@ -3,16 +3,6 @@
 A minimal, monochrome workout tracker built with Flutter. Everything stays on
 your device: no account, no server, no tracking.
 
-## Screenshots
-
-| Home | Workout | Timer |
-|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Workout](docs/screenshots/workout.png) | ![Timer](docs/screenshots/timer.png) |
-
-| Statistics | Photo compare | Account |
-|---|---|---|
-| ![Statistics](docs/screenshots/statistics.png) | ![Compare](docs/screenshots/compare.png) | ![Account](docs/screenshots/account.png) |
-
 ## Features
 
 **Schedule**
