@@ -19,13 +19,4 @@ abstract final class AppColors {
   static const darkOutlineVariant = Color(0xFF333333);
   static const darkInk = Color(0xFFF2F2F2);
   static const darkInkSecondary = Color(0xFFB3B3B3);
-
-  /// Gray scale handy for charts (fl_chart): lightest -> darkest.
-  static const chartGrays = <Color>[
-    Color(0xFFE2E2E2),
-    Color(0xFFBDBDBD),
-    Color(0xFF8C8C8C),
-    Color(0xFF5E5E5E),
-    Color(0xFF2E2E2E),
-  ];
 }

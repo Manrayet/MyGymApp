@@ -1,9 +1,63 @@
+# Flutter / Dart
 .dart_tool/
-build/
-.idea/
-*.iml
-.flutter-plugins*
 .packages
-pubspec.lock
-# Uncomment if you generate code in CI instead of committing it:
-# *.g.dart
+.pub/
+.pub-cache/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE and editor caches
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.swp
+*~
+__pycache__/
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/app/.cxx/
+android/captures/
+**/GeneratedPluginRegistrant.*
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/
+**/DerivedData/
+
+# Keys and secrets: never commit these
+*.jks
+*.keystore
+*.p12
+key.properties
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+
+# Build artifacts and symbols
+*.apk
+*.aab
+app.*.symbols
+app.*.map.json
+
+# Personal data exported from the app
+mygymapp_backup_*.json
+
+# pubspec.lock and *.g.dart are committed on purpose (reproducible builds).

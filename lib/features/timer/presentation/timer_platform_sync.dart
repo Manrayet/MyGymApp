@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -47,7 +48,7 @@ class _TimerPlatformSyncState extends ConsumerState<TimerPlatformSync> {
   /// Platform calls run one after the other and never crash the app.
   void _enqueue(Future<void> Function() job) {
     _queue = _queue.then((_) => job()).catchError((Object error) {
-      debugPrint('Timer platform error: $error');
+      if (kDebugMode) debugPrint('Timer platform error: $error');
     });
   }
 

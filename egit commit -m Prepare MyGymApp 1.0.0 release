@@ -1,0 +1,22 @@
+ .gitignore                                         |   64 [32m+[m[31m-[m
+ ANDROID_SETUP.md                                   |   55 [31m--[m
+ README.md                                          |  115 [32m++[m[31m-[m
+ RELEASE.md                                         |  159 [32m+++[m
+ android/app/build.gradle.kts                       |   26 [32m+[m[31m-[m
+ android/app/src/main/AndroidManifest.xml           |    2 [32m+[m[31m-[m
+ docs/screenshots/README.md                         |    2 [32m+[m
+ lib/core/constants/app_constants.dart              |    5 [32m+[m[31m-[m
+ lib/core/theme/app_colors.dart                     |    9 [31m-[m
+ lib/core/ui/app_page_transitions.dart              |  120 [31m---[m
+ lib/core/ui/transition_lab_screen.dart             |  103 [31m--[m
+ lib/features/calendar/presentation/.gitkeep        |    0
+ lib/features/onboarding/presentation/.gitkeep      |    0
+ .../shell/presentation/placeholder_tab.dart        |   30 [31m-[m
+ lib/features/stats/presentation/.gitkeep           |    0
+ lib/features/timer/presentation/.gitkeep           |    0
+ .../timer/presentation/timer_platform_sync.dart    |    3 [32m+[m[31m-[m
+ .../presentation/providers/storage_providers.dart  |    6 [31m-[m
+ pubspec.lock                                       | 1015 [32m++++++++++++++++++++[m
+ pubspec.yaml                                       |    5 [32m+[m[31m-[m
+ tool/check_release.py                              |   98 [32m++[m
+ 21 files changed, 1467 insertions(+), 350 deletions(-)

@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
     <application
-        android:label="mygymapp"
+        android:label="MyGymApp"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <receiver

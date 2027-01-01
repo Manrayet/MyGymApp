@@ -198,12 +198,6 @@ class AppDataNotifier extends AsyncNotifier<AppData> {
   }
 
   // Backup / restore / reset
-  Future<void> importFromJsonString(String raw) async {
-    final data =
-        await ref.read(storageRepositoryProvider).importFromJsonString(raw);
-    state = AsyncData(data);
-  }
-
   Future<void> resetToSeed() async {
     final data = await ref.read(storageRepositoryProvider).reset();
     state = AsyncData(data);
